@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сколько плитки и клея брать — Ремонт не заканчивается</title>
+<style>
+:root{--bg:#f6f2ea;--card:#fff;--ink:#1f1d1a;--muted:#6b645a;--accent:#e0a100;--line:#e4ddd0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 60px}
+a{color:var(--ink)}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:28px 0 8px}
+.lead{color:var(--muted);margin:0 0 18px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+label{display:block;font-size:15px;color:var(--muted);margin-bottom:3px}
+input[type=number],select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.full{grid-column:1/-1}
+.res{background:#2a2722;color:#fff;border-radius:14px;padding:20px;margin-top:18px}
+.res b{color:var(--accent)}.res p{margin:7px 0}.big{font-size:24px}
+.note{color:var(--muted);font-size:15px;margin-top:16px}
+@media(max-width:520px){.g{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p><a href="index.html">← На главную</a></p>
+<h1>Сколько плитки, клея и затирки брать</h1>
+<p class="lead">Впишите площадь и размер плитки. Я посчитаю материалы с запасом, чтобы не ездить в магазин три раза.</p>
+<div class="g">
+ <div class="full"><label>Площадь, м² (длина × ширина стен или пола, отнимите двери и окна)</label><input id="area" type="number" min="0" step="0.1" value="12"></div>
+ <div><label>Плитка: длина, см</label><input id="L" type="number" min="1" step="0.1" value="30"></div>
+ <div><label>Плитка: ширина, см</label><input id="W" type="number" min="1" step="0.1" value="30"></div>
+ <div><label>Толщина плитки, мм</label><input id="T" type="number" min="1" step="0.5" value="8"></div>
+ <div><label>Ширина шва, мм</label><input id="S" type="number" min="0.5" step="0.5" value="3"></div>
+ <div><label>Укладка</label><select id="lay"><option value="0.10">Прямая, запас 10%</option><option value="0.15">По диагонали, запас 15%</option><option value="0.05">Крупный формат, запас 5%</option></select></div>
+ <div><label>Слой клея (зубчатый шпатель)</label><select id="k"><option value="3">Мозаика, мелкий зуб: 3 кг/м²</option><option value="4.2" selected>Плитка до 30 см, зуб 10 мм: 4,2 кг/м²</option><option value="6">Плитка до 60 см, зуб 12 мм: 6 кг/м²</option></select></div>
+</div>
+<div class="res" id="res"></div>
+<p class="note">Цифры средние. Расход клея взят из технических паспортов производителей (например, Ceresit, Vetonit): он зависит от ровности основания, и на кривой стене уходит больше. Мешок клея 25 кг. Затирка: расчёт по формуле с плотностью 1,6 кг/л, это примерно. Для точного расчёта смотрите паспорт вашего клея и затирки на мешке. Для бассейна берите клей и затирку с пометкой «для бассейнов», расход у них свой.</p>
+</div>
+<script>
+function v(id){return +document.getElementById(id).value||0}
+function f(x,n){return x.toFixed(n)}
+function calc(){
+ var area=v('area'),L=v('L'),W=v('W'),T=v('T'),S=v('S'),waste=+document.getElementById('lay').value,k=+document.getElementById('k').value;
+ var tileArea=L*W/10000;                      // м² одной плитки
+ var pieces=tileArea>0?Math.ceil(area*(1+waste)/tileArea):0;
+ var m2=area*(1+waste);
+ var glue=area*k, bags=Math.ceil(glue*1.05/25);
+ var grout=((L*10+W*10)/(L*10*W*10))*T*S*1.6*area; // кг
+ var h='<p>Плитки нужно: <b class="big">'+pieces+' шт.</b> (это '+f(m2,1)+' м² с запасом '+Math.round(waste*100)+'%)</p>';
+ h+='<p>Клея: <b class="big">'+f(glue,0)+' кг</b>, то есть <b>'+bags+' мешк. по 25 кг</b> (с запасом 5%)</p>';
+ h+='<p>Затирки: около <b>'+f(Math.max(grout*1.1,0),1)+' кг</b> (с запасом 10%)</p>';
+ document.getElementById('res').innerHTML=h;
+}
+document.querySelectorAll('input,select').forEach(function(e){e.addEventListener('input',calc);e.addEventListener('change',calc)});calc();
+</script>
+</body>
+</html>
