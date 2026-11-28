@@ -16,6 +16,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:28px 0 8px}
 label{display:block;font-size:15px;color:var(--muted);margin-bottom:3px}
 input[type=number],select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .full{grid-column:1/-1}
+.rm{display:none}
 .res{background:#2a2722;color:#fff;border-radius:14px;padding:20px;margin-top:18px}
 .res b{color:var(--accent)}.res p{margin:7px 0}.big{font-size:24px}
 .note{color:var(--muted);font-size:15px;margin-top:16px}
@@ -28,7 +29,12 @@ input[type=number],select{width:100%;font:inherit;padding:10px;border:1px solid 
 <h1>Сколько плитки, клея и затирки брать</h1>
 <p class="lead">Впишите площадь и размер плитки. Я посчитаю материалы с запасом, чтобы не ездить в магазин три раза.</p>
 <div class="g">
- <div class="full"><label>Площадь, м² (длина × ширина стен или пола, отнимите двери и окна)</label><input id="area" type="number" min="0" step="0.1" value="12"></div>
+ <div class="full"><label>Что кладём</label><select id="mode"><option value="manual">Знаю площадь, впишу сам</option><option value="floor">Пол в комнате</option><option value="walls">Стены в комнате</option><option value="both">Пол и стены</option></select></div>
+ <div id="manualbox" class="full"><label>Площадь, м²</label><input id="area" type="number" min="0" step="0.1" value="12"></div>
+ <div class="rm"><label>Комната: длина, м</label><input id="rl" type="number" min="0" step="0.1" value="4"></div>
+ <div class="rm"><label>Комната: ширина, м</label><input id="rw" type="number" min="0" step="0.1" value="3"></div>
+ <div class="rm"><label>Высота стен, м</label><input id="rh" type="number" min="0" step="0.1" value="2.5"></div>
+ <div class="rm"><label>Двери и окна, м² (вычесть)</label><input id="rd" type="number" min="0" step="0.1" value="2"></div>
  <div><label>Плитка: длина, см</label><input id="L" type="number" min="1" step="0.1" value="30"></div>
  <div><label>Плитка: ширина, см</label><input id="W" type="number" min="1" step="0.1" value="30"></div>
  <div><label>Толщина плитки, мм</label><input id="T" type="number" min="1" step="0.5" value="8"></div>
@@ -43,7 +49,12 @@ input[type=number],select{width:100%;font:inherit;padding:10px;border:1px solid 
 function v(id){return +document.getElementById(id).value||0}
 function f(x,n){return x.toFixed(n)}
 function calc(){
- var area=v('area'),L=v('L'),W=v('W'),T=v('T'),S=v('S'),waste=+document.getElementById('lay').value,k=+document.getElementById('k').value;
+ var mode=document.getElementById('mode').value,area=v('area');
+ var rl=v('rl'),rw=v('rw'),rh=v('rh'),rd=v('rd');
+ if(mode!=='manual'){var fl=rl*rw,wl=2*(rl+rw)*rh-rd;area=mode==='floor'?fl:mode==='walls'?wl:fl+wl;if(area<0)area=0;document.getElementById('manualbox').querySelector('input').value=f(area,1);}
+ document.getElementById('manualbox').style.display=mode==='manual'?'block':'none';
+ document.querySelectorAll('.rm').forEach(function(e){e.style.display=mode==='manual'?'none':'block'});
+ var L=v('L'),W=v('W'),T=v('T'),S=v('S'),waste=+document.getElementById('lay').value,k=+document.getElementById('k').value;
  var tileArea=L*W/10000;                      // м² одной плитки
  var pieces=tileArea>0?Math.ceil(area*(1+waste)/tileArea):0;
  var m2=area*(1+waste);
