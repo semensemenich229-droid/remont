@@ -8,73 +8,123 @@
 :root{--bg:#f6f2ea;--card:#fff;--ink:#1f1d1a;--muted:#6b645a;--accent:#e0a100;--line:#e4ddd0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px 60px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 60px}
 a{color:var(--ink)}
 h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:28px 0 8px}
-.lead{color:var(--muted);margin:0 0 22px}
-.row{display:grid;grid-template-columns:1fr 90px 90px;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
-.row .n{font-weight:600}.row small{display:block;color:var(--muted);font-weight:400;font-size:14px}
-input[type=number]{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
-.head{display:grid;grid-template-columns:1fr 90px 90px;gap:8px;color:var(--muted);font-size:14px;padding:0 12px;margin-bottom:4px}
-.hrs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;margin:18px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.hrs input{width:100px}
+h2{font-size:22px;margin:26px 0 10px}
+.lead{color:var(--muted);margin:0 0 18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tabs button{font:inherit;font-weight:700;padding:12px 16px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--accent);border-color:var(--accent)}
+.hint{color:var(--muted);font-size:15px;margin:6px 0 14px;min-height:22px}
+.row{display:grid;grid-template-columns:28px 1fr 80px 70px;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.row .n{font-weight:600;line-height:1.25}
+.head{display:grid;grid-template-columns:28px 1fr 80px 70px;gap:8px;color:var(--muted);font-size:14px;padding:0 12px;margin-bottom:4px}
+input[type=number],select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input[type=checkbox]{width:22px;height:22px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.opts label{display:block;font-size:15px;color:var(--muted);margin-bottom:3px}
 .res{background:#2a2722;color:#fff;border-radius:14px;padding:20px;margin-top:18px}
 .res b{color:var(--accent)}
-.res p{margin:6px 0}
+.res p{margin:7px 0}
+.big{font-size:24px}
 .note{color:var(--muted);font-size:15px;margin-top:16px}
-@media(max-width:480px){.row,.head{grid-template-columns:1fr 70px 80px}}
+@media(max-width:520px){.row,.head{grid-template-columns:26px 1fr 66px 58px}.opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <p><a href="index.html">← На главную</a></p>
-<h1>Свет отключили: что нужно дому</h1>
-<p class="lead">Впишите, что должно работать без света. Сколько штук и сколько ватт (мощность написана на табличке прибора, цифры в поле примерные). Я посчитаю, какой нужен инвертор и аккумулятор.</p>
-<div class="head"><span>Прибор</span><span>Штук</span><span>Ватт</span></div>
+<h1>Свет отключили: на сколько хватит</h1>
+<p class="lead">Выберите, где живёте. Я подставлю средние приборы. Убирайте галочкой лишнее и меняйте цифры под себя.</p>
+
+<div class="tabs" id="tabs">
+  <button data-k="flat" class="on">Квартира</button>
+  <button data-k="rent">Съёмное жильё</button>
+  <button data-k="house">Частный дом</button>
+</div>
+<div class="hint" id="hint"></div>
+
+<div class="head"><span></span><span>Прибор</span><span>Ватт</span><span>Часов в сутки</span></div>
 <div id="list"></div>
-<div class="hrs"><label for="h"><b>На сколько часов нужен свет?</b></label><input id="h" type="number" min="1" max="72" value="8"> ч</div>
+
+<h2>Ваша система</h2>
+<div class="opts">
+  <div><label>Отключение, часов</label><input id="out" type="number" min="1" max="96" value="12"></div>
+  <div><label>Ёмкость батареи, кВт·ч (0 = подобрать)</label><input id="bat" type="number" min="0" step="0.5" value="0"></div>
+  <div><label>Тип батареи</label><select id="chem"><option value="0.8">Литий (LFP): берём 80%</option><option value="0.5">Свинец (AGM, гель): берём 50%</option></select></div>
+  <div><label>Инвертор: расход на себя</label><select id="idle"><option value="10">Простой, около 10 Вт</option><option value="50" selected>Гибридный, около 50 Вт</option></select></div>
+</div>
+
 <div class="res" id="res"></div>
-<p class="note">Расчёт примерный. Холодильник и насос включаются с пусковым скачком, поэтому запас по мощности больше суммы. Перед покупкой проверьте цифры по табличкам своих приборов и по паспорту инвертора. Хотите точнее для вашего дома, напишите мне в Telegram.</p>
+<p class="note">Расчёт примерный, средние цифры из открытых разборов. Холодильник работает не всё время, около трети. Холостой ход инвертора и потери на преобразование (около 15%) уже учтены. Холодильник и насос при включении берут в 3 раза больше своей мощности, мощность инвертора выбирают с таким запасом. Газовый котёл и заземление при работе от инвертора подключает только электрик. Для своего дома впишите ватты с табличек приборов. Нужна помощь, напишите мне в Telegram.</p>
 </div>
 <script>
-var items=[
- ["Лампы LED (штука)","5–10 Вт",8,5,0],
- ["Холодильник","100–150 Вт, пуск до 3×",1,150,3],
- ["Газовый котёл и насос","80–150 Вт",1,120,2],
- ["Телевизор","60–100 Вт",1,80,1],
- ["Роутер и зарядки","20–30 Вт",1,25,1],
- ["Ноутбук","50–65 Вт",1,60,1],
- ["Насос воды (скважина)","600–1000 Вт, пуск до 3×",0,800,3],
- ["Стиральная машина","500–2000 Вт",0,500,2],
- ["Чайник","1500–2000 Вт",0,1500,1]
-];
-var L=document.getElementById('list');
-items.forEach(function(it,i){
- var d=document.createElement('div');d.className='row';
- d.innerHTML='<div class="n">'+it[0]+'<small>'+it[1]+'</small></div><input type="number" min="0" id="q'+i+'" value="'+it[2]+'"><input type="number" min="0" id="w'+i+'" value="'+it[3]+'">';
- L.appendChild(d);
-});
-function calc(){
- var run=0,peak=0,maxStart=0;
- items.forEach(function(it,i){
-  var q=+document.getElementById('q'+i).value||0,w=+document.getElementById('w'+i).value||0;
-  run+=q*w; var extra=q>0?w*(it[4]-1):0; if(extra>maxStart)maxStart=extra;
+// [название, ватт, часов в сутки, включено]
+var P={
+flat:{hint:"Квартира, городское отопление или газовый котёл. Средний набор.",items:[
+ ["Газовый котёл с насосом",100,24,1],["Холодильник (работает около трети времени)",150,8,1],["Роутер",10,24,1],
+ ["Свет LED по квартире",35,5,1],["Телевизор",100,3,0],["Ноутбук и телефоны",50,4,1]]},
+rent:{hint:"Съёмное жильё: стены сверлить и щиток трогать нельзя, подойдёт зарядная станция. Приборов поменьше.",items:[
+ ["Холодильник (работает около трети времени)",150,8,1],["Роутер",10,24,1],["Свет LED",35,5,1],
+ ["Телевизор",100,3,0],["Ноутбук и телефоны",50,4,1]]},
+house:{hint:"Частный дом с газовым котлом, скважиной и несколькими комнатами. В мороз котёл работает почти без перерыва.",items:[
+ ["Газовый котёл с насосом (мороз)",150,24,1],["Скважинный насос (коротко, но мощный)",800,1.25,1],
+ ["Холодильник (работает около трети времени)",150,8,1],["Свет LED по нескольким комнатам",80,5,1],
+ ["Роутер",10,24,1],["Телевизор",100,3,0],["Ноутбук и телефоны",50,4,1]]}
+};
+var cur='flat',L=document.getElementById('list');
+function render(){
+ document.getElementById('hint').textContent=P[cur].hint;L.innerHTML='';
+ P[cur].items.forEach(function(it,i){
+  var d=document.createElement('div');d.className='row';
+  d.innerHTML='<input type="checkbox" id="c'+i+'"'+(it[3]?' checked':'')+'><div class="n">'+it[0]+'</div><input type="number" min="0" id="w'+i+'" value="'+it[1]+'"><input type="number" min="0" max="24" step="0.25" id="h'+i+'" value="'+it[2]+'">';
+  L.appendChild(d);
  });
- peak=run+(maxStart>0?maxStart:0);
- var h=+document.getElementById('h').value||0;
- var kwh=run*0.6*h/1000;  // приборы работают не всё время
- var kwhFull=run*h/1000;
- var inv=Math.ceil(peak*1.25/500)*500;
- var ah=Math.ceil(kwh*1000*1.25/12/50)*50; // 12 В, запас 25%
- var ah24=Math.ceil(ah/2/50)*50;
- document.getElementById('res').innerHTML=
- '<p>Нагрузка всех приборов сразу: <b>'+run+' Вт</b></p>'+
- '<p>С пусковым скачком: <b>'+peak+' Вт</b></p>'+
- '<p>Инвертор не слабее: <b>'+inv+' Вт</b></p>'+
- '<p>Энергии за '+h+' ч: от <b>'+kwh.toFixed(1)+' кВт·ч</b> (если приборы работают не всё время) до '+kwhFull.toFixed(1)+' кВт·ч (всё включено постоянно)</p>'+
- '<p>Аккумулятор: примерно <b>'+ah+' А·ч при 12 В</b> (или '+ah24+' А·ч при 24 В), с запасом 25%</p>';
+ L.querySelectorAll('input').forEach(function(e){e.addEventListener('input',calc);e.addEventListener('change',calc)});
+ calc();
 }
-document.querySelectorAll('input').forEach(function(e){e.addEventListener('input',calc)});calc();
+function f(x,n){return x.toFixed(n===undefined?1:n)}
+function calc(){
+ var items=P[cur].items,day=0,run=0,maxW=0;
+ items.forEach(function(it,i){
+  if(!document.getElementById('c'+i).checked)return;
+  var w=+document.getElementById('w'+i).value||0,h=+document.getElementById('h'+i).value||0;
+  day+=w*h/1000;
+  if(h>=8)run+=w; else run+=w*(h/8); // грубо: средняя нагрузка
+  if(w>maxW)maxW=w;
+ });
+ var out=+document.getElementById('out').value||0,bat=+document.getElementById('bat').value||0;
+ var dod=+document.getElementById('chem').value,idle=+document.getElementById('idle').value;
+ var eff=0.85;
+ var needLoad=day*out/24;               // кВт·ч нагрузки за время отключения
+ var needIdle=idle*out/1000;            // на себя
+ var needUse=needLoad/eff+needIdle;     // с потерями и холостым ходом
+ var nominal=needUse/dod;               // номинальная ёмкость батареи
+ var peak=0; // пик: сумма включённых + скачок самого тяжёлого, с запасом
+ var sum=0;items.forEach(function(it,i){if(document.getElementById('c'+i).checked)sum+=(+document.getElementById('w'+i).value||0)});
+ peak=sum+2*maxW;
+ var inv=Math.ceil(peak*1.2/500)*500;
+ var h='<p>Расход за сутки: <b class="big">'+f(day)+' кВт·ч</b></p>';
+ h+='<p>За '+out+' ч отключения нужно с учётом потерь и холостого хода: <b>'+f(needUse)+' кВт·ч</b></p>';
+ if(bat>0){
+  var usable=bat*dod;
+  var perHour=(day/24)/eff+idle/1000;
+  var hours=usable/perHour;
+  h+='<p>Батарея '+f(bat)+' кВт·ч даёт примерно <b class="big">'+f(hours,0)+' ч</b> работы</p>';
+  h+= hours>=out?'<p>На '+out+' ч хватает.</p>':'<p>На '+out+' ч не хватает: нужно батарею около <b>'+f(nominal)+' кВт·ч</b> или убрать приборы из списка.</p>';
+ } else {
+  h+='<p>Батарея нужна от <b class="big">'+f(nominal)+' кВт·ч</b> (номинал, с учётом глубины разряда)</p>';
+ }
+ h+='<p>Инвертор по мощности: не слабее <b>'+inv+' Вт</b> (все приборы сразу и пусковой скачок самого тяжёлого)</p>';
+ document.getElementById('res').innerHTML=h;
+}
+document.getElementById('tabs').addEventListener('click',function(e){
+ var k=e.target.getAttribute('data-k');if(!k)return;cur=k;
+ document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b===e.target)});render();
+});
+['out','bat','chem','idle'].forEach(function(id){var e=document.getElementById(id);e.addEventListener('input',calc);e.addEventListener('change',calc)});
+render();
 </script>
 </body>
 </html>
