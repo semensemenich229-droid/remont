@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Свет отключили: посчитать — Ремонт не заканчивается</title>
+<style>
+:root{--bg:#f6f2ea;--card:#fff;--ink:#1f1d1a;--muted:#6b645a;--accent:#e0a100;--line:#e4ddd0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 60px}
+a{color:var(--ink)}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:28px 0 8px}
+.lead{color:var(--muted);margin:0 0 22px}
+.row{display:grid;grid-template-columns:1fr 90px 90px;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.row .n{font-weight:600}.row small{display:block;color:var(--muted);font-weight:400;font-size:14px}
+input[type=number]{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+.head{display:grid;grid-template-columns:1fr 90px 90px;gap:8px;color:var(--muted);font-size:14px;padding:0 12px;margin-bottom:4px}
+.hrs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;margin:18px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hrs input{width:100px}
+.res{background:#2a2722;color:#fff;border-radius:14px;padding:20px;margin-top:18px}
+.res b{color:var(--accent)}
+.res p{margin:6px 0}
+.note{color:var(--muted);font-size:15px;margin-top:16px}
+@media(max-width:480px){.row,.head{grid-template-columns:1fr 70px 80px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p><a href="index.html">← На главную</a></p>
+<h1>Свет отключили: что нужно дому</h1>
+<p class="lead">Впишите, что должно работать без света. Сколько штук и сколько ватт (мощность написана на табличке прибора, цифры в поле примерные). Я посчитаю, какой нужен инвертор и аккумулятор.</p>
+<div class="head"><span>Прибор</span><span>Штук</span><span>Ватт</span></div>
+<div id="list"></div>
+<div class="hrs"><label for="h"><b>На сколько часов нужен свет?</b></label><input id="h" type="number" min="1" max="72" value="8"> ч</div>
+<div class="res" id="res"></div>
+<p class="note">Расчёт примерный. Холодильник и насос включаются с пусковым скачком, поэтому запас по мощности больше суммы. Перед покупкой проверьте цифры по табличкам своих приборов и по паспорту инвертора. Хотите точнее для вашего дома, напишите мне в Telegram.</p>
+</div>
+<script>
+var items=[
+ ["Лампы LED (штука)","5–10 Вт",8,5,0],
+ ["Холодильник","100–150 Вт, пуск до 3×",1,150,3],
+ ["Газовый котёл и насос","80–150 Вт",1,120,2],
+ ["Телевизор","60–100 Вт",1,80,1],
+ ["Роутер и зарядки","20–30 Вт",1,25,1],
+ ["Ноутбук","50–65 Вт",1,60,1],
+ ["Насос воды (скважина)","600–1000 Вт, пуск до 3×",0,800,3],
+ ["Стиральная машина","500–2000 Вт",0,500,2],
+ ["Чайник","1500–2000 Вт",0,1500,1]
+];
+var L=document.getElementById('list');
+items.forEach(function(it,i){
+ var d=document.createElement('div');d.className='row';
+ d.innerHTML='<div class="n">'+it[0]+'<small>'+it[1]+'</small></div><input type="number" min="0" id="q'+i+'" value="'+it[2]+'"><input type="number" min="0" id="w'+i+'" value="'+it[3]+'">';
+ L.appendChild(d);
+});
+function calc(){
+ var run=0,peak=0,maxStart=0;
+ items.forEach(function(it,i){
+  var q=+document.getElementById('q'+i).value||0,w=+document.getElementById('w'+i).value||0;
+  run+=q*w; var extra=q>0?w*(it[4]-1):0; if(extra>maxStart)maxStart=extra;
+ });
+ peak=run+(maxStart>0?maxStart:0);
+ var h=+document.getElementById('h').value||0;
+ var kwh=run*0.6*h/1000;  // приборы работают не всё время
+ var kwhFull=run*h/1000;
+ var inv=Math.ceil(peak*1.25/500)*500;
+ var ah=Math.ceil(kwh*1000*1.25/12/50)*50; // 12 В, запас 25%
+ var ah24=Math.ceil(ah/2/50)*50;
+ document.getElementById('res').innerHTML=
+ '<p>Нагрузка всех приборов сразу: <b>'+run+' Вт</b></p>'+
+ '<p>С пусковым скачком: <b>'+peak+' Вт</b></p>'+
+ '<p>Инвертор не слабее: <b>'+inv+' Вт</b></p>'+
+ '<p>Энергии за '+h+' ч: от <b>'+kwh.toFixed(1)+' кВт·ч</b> (если приборы работают не всё время) до '+kwhFull.toFixed(1)+' кВт·ч (всё включено постоянно)</p>'+
+ '<p>Аккумулятор: примерно <b>'+ah+' А·ч при 12 В</b> (или '+ah24+' А·ч при 24 В), с запасом 25%</p>';
+}
+document.querySelectorAll('input').forEach(function(e){e.addEventListener('input',calc)});calc();
+</script>
+</body>
+</html>
