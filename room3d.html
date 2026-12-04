@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D-модель комнаты с плиткой</title>
+<style>
+html,body{margin:0;height:100%;background:#f6f2ea;font:15px -apple-system,Segoe UI,Arial,sans-serif;color:#1f1d1a}
+body{display:flex}
+#side{width:330px;min-width:330px;height:100%;overflow-y:auto;box-sizing:border-box;padding:10px 12px;background:#fffdf8;border-right:1px solid #e4ddd0;font-size:14px}
+#side h3{margin:12px 0 4px;font-size:15px}
+#side label{display:block;margin:3px 0}
+#side input[type=number]{width:56px;font:inherit;padding:3px}
+#side select{font:inherit;max-width:190px}
+.btn{font:inherit;padding:7px 10px;margin:2px 2px 2px 0;border:1px solid #c9bfa8;border-radius:8px;background:#fff;cursor:pointer}
+.btn.on{background:#e0a100;border-color:#e0a100}
+#main{flex:1;position:relative;min-width:0;height:100%}
+#c{display:block;width:100%;height:100%;touch-action:none}
+#devwrap{display:none;width:100%;height:100%;overflow:auto;background:#fff}
+#dev{box-sizing:border-box}
+#dev{width:100%;display:block}
+#info{font-weight:600}
+.fxrow{margin:2px 0;font-size:13px}
+@media(max-width:800px){body{flex-direction:column}#side{width:100%;min-width:0;height:46%;border-right:0;border-bottom:1px solid #e4ddd0}#main{height:54%}}
+@media print{#dev{min-width:0!important}#side{display:none}body{display:block}#main{height:auto}#c{display:none}#devwrap{display:block!important;overflow:visible}}
+#chatbtn{position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;align-items:center;gap:8px;padding:14px 20px;background:#1faa3f;color:#fff;font:700 16px -apple-system,Segoe UI,Arial,sans-serif;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:chatpulse 2.2s infinite}
+#chatbtn:hover{background:#178a31}
+@media(max-width:800px){#chatbtn{padding:8px 12px;font-size:13px;gap:6px;right:8px;bottom:8px}#chatbtn span{font-size:16px!important}}
+@keyframes chatpulse{0%{box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 0 rgba(31,170,63,.6)}70%{box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 14px rgba(31,170,63,0)}100%{box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 0 rgba(31,170,63,0)}}
+@media print{#chatbtn{display:none}}
+#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:2px 0 6px}
+.btn.st{display:flex;align-items:center;gap:6px;padding:8px 7px;margin:0;font-weight:600;font-size:13px;text-align:left;line-height:1.1}
+.stn{display:inline-flex;width:20px;height:20px;border-radius:50%;background:#e4ddd0;align-items:center;justify-content:center;font-size:12px;flex:none}
+.btn.on .stn{background:#fff}
+.btn.done:not(.on) .stn{background:#2a8a2a;color:#fff;font-size:0}
+.btn.done:not(.on) .stn::before{content:'✓';font-size:13px}
+#nextbtn{position:absolute;left:12px;bottom:12px;z-index:5;background:#1f6fd0;color:#fff;border-color:#1f6fd0;font-weight:700;padding:10px 16px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tog2d{position:absolute;left:12px;top:12px;z-index:5;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+@media print{#nextbtn,#tog2d,#livebar,#sharebox,#mobhint{display:none!important}}
+#livebar{position:absolute;right:12px;top:12px;z-index:5;background:rgba(255,255,255,.93);border:1px solid #c9bfa8;border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:46%}
+#livebar b{font-size:15px}
+.prog{height:10px;background:#e4ddd0;border-radius:6px;overflow:hidden;margin:4px 0 8px}.prog i{display:block;height:100%;background:#2a8a2a}
+#sharebox{display:none;position:absolute;left:50%;top:60px;transform:translateX(-50%);z-index:20;background:#fff;border:1px solid #c9bfa8;border-radius:12px;padding:14px 16px;width:min(560px,92%);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#sharebox input{width:100%;box-sizing:border-box;font:12px monospace;padding:6px;margin:3px 0}
+#sharebox .row{margin:10px 0}
+#mobhint{display:none;position:absolute;left:8px;right:8px;top:8px;z-index:6;background:#fff4d6;border:1px solid #e0a100;border-radius:10px;padding:8px 30px 8px 10px;font-size:12px}
+@media(max-width:800px){#livebar{max-width:60%;font-size:12px}#mobhint{top:auto;bottom:64px}}
+</style></head><body>
+<div id="side">
+<div id="steps"><button class="btn st on" id="b3d"><b class="stn">1</b>Комната</button><button class="btn st" id="bplumb"><b class="stn">2</b>Вода</button><button class="btn st" id="belec"><b class="stn">3</b>Электрика</button><button class="btn st" id="bdev"><b class="stn">4</b>Плитка</button><button class="btn st" id="best"><b class="stn">5</b>Смета</button><button class="btn st" id="binstr"><b class="stn">6</b>Инструкция</button></div>
+<div style="margin:2px 0 4px"><button class="btn" id="bprint">Печать</button> <button class="btn" id="bshare">Поделиться</button></div>
+<div style="margin:6px 0"><select id="lang"><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select> <select id="cur"><option value="UAH">₴ UAH</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="PLN">zł PLN</option></select></div>
+<h3>Комната</h3>
+<label>Длина, м <input id="l" type="number" step="0.01" value="2.46"> Ширина, м <input id="w" type="number" step="0.01" value="1.9"></label>
+<label>Высота, м <input id="h" type="number" step="0.01" value="2.4"></label>
+<h3>Плитка, см</h3>
+<label>Пол <input id="fl1" type="number" value="60"> × <input id="fl2" type="number" value="60"></label>
+<label>Стены <input id="tl" type="number" value="30"> × <input id="tw" type="number" value="60"></label>
+<h3>Раскладка</h3>
+<label>Порядок <select id="hm"><option value="door">от угла у двери</option><option value="sym">симметрично</option><option value="L">целые слева, подрезка справа</option><option value="R">целые справа, подрезка слева</option></select></label>
+<label>Подрезка по высоте <select id="vm"><option value="bottom">внизу</option><option value="top">вверху</option><option value="sym">пополам: вверху и внизу</option></select></label>
+<h3>Штукатурка стен и стяжка пола</h3>
+<label><input type="checkbox" id="pl_on" checked> Штукатурка стен, толщина мм <input id="pl_t" type="number" value="20" step="1" min="5"></label>
+<label>Грунт перед штукатуркой <select id="pl_pr"><option value="acr">акриловый</option><option value="bk">бетонконтакт</option><option value="no">не нужен</option></select></label>
+<label><input type="checkbox" id="pl_spl"> Набрызг (первый слой)</label>
+<label><input type="checkbox" id="pl_mesh"> Армирующая сетка</label>
+<label><input type="checkbox" id="pl_bea" checked> Маяки</label>
+<label><input type="checkbox" id="sc_on" checked> Стяжка пола, толщина мм <input id="sc_t" type="number" value="30" step="1" min="10"></label>
+<label><input type="checkbox" id="sc_gr"> Подсыпка щебня (100 мм)</label>
+<label><input type="checkbox" id="sc_foam"> Пенополистирол/ЭППС (50 мм)</label>
+<label><input type="checkbox" id="sc_hyd"> Гидроизоляция под стяжку (плёнка/ткань)</label>
+<label>Тёплый пол <select id="sc_heat"><option value="no">нет</option><option value="el">электрический (мат)</option><option value="cb">электрический (кабель в штробе + самовыравнивающая смесь)</option><option value="wt">водяной (труба)</option></select></label>
+<small>Что нужно, зависит от объекта: включай и выключай.</small>
+<h3>Бойлер и трубы</h3>
+<label>Бойлер: высота низа от пола, см <input id="bo_h" type="number" value="140" step="5" min="0" max="220"></label>
+<label>Литраж <select id="bo_l"><option value="30">30 л</option><option value="50">50 л</option><option value="80" selected>80 л</option><option value="100">100 л</option><option value="150">150 л</option></select></label>
+<label>Система труб <select id="pl_sys"><option value="ppr">полипропилен (пайка)</option><option value="mp">металлопласт (пресс/резьба)</option><option value="pex">PEX</option><option value="cu">медь</option></select></label>
+<label>Магистраль Ø <select id="pl_main"><option value="25">25</option><option value="32">32 («30»)</option></select> подводки Ø 20</label>
+<label><input type="checkbox" id="pl_pump"> Повысительный насос (фильтр, обратный клапан, реле)</label>
+<h3>Фриз (бордюр, декор-полоса)</h3>
+<label><input type="checkbox" id="fr_on"> Добавить фриз на стены</label>
+<label>Где <select id="fr_mode"><option value="rows">после ряда №</option><option value="cm">на высоте, см от пола</option></select> <input id="fr_val" type="number" value="3"></label>
+<label>Высота фриза, см <input id="fr_h" type="number" value="8"> Длина шт., см <input id="fr_l" type="number" value="30"></label>
+<button class="btn" id="fr_bath">по борту ванны (~60 см)</button><button class="btn" id="fr_sink">по раковине (~85 см)</button>
+<small>Высоты примерные, под клиента и плитку подставь свои.</small>
+<h3>Канализация</h3>
+<label>Тип <select id="sw_m"><option value="house" selected>частный дом (без стояка, выпуск на септик)</option><option value="flat">квартира (со стояком)</option></select></label>
+<label>Выпуск на септик: стена <select id="sw_w"><option value="back" selected>задняя</option><option value="right">правая</option><option value="front">передняя</option><option value="left">левая</option></select></label>
+<label>Стояк (только для квартиры), где <select id="rs"><option value="bl">задний левый угол</option><option value="br">задний правый угол</option><option value="fl">передний левый угол</option><option value="fr">передний правый угол</option></select></label>
+<label>Холодная вода: ввод <select id="wi"><option value="same">как стояк</option><option value="back">задняя стена</option><option value="right" selected>правая стена</option><option value="front">передняя стена</option><option value="left">левая стена</option><option value="bl">задний левый угол</option><option value="br">задний правый угол</option><option value="fl">передний левый угол</option><option value="fr">передний правый угол</option></select></label>
+<label>Положение ввода <input id="wi_p" type="range" min="0" max="1" step="0.01" value="0.5" style="width:110px"></label>
+<label><input type="checkbox" id="kt_on"> Выход горячей воды после бойлера на кухню (через стенку)</label>
+<label><input type="checkbox" id="kt_c" checked> и холодную на кухню</label>
+<label>Стена <select id="kt_w"><option value="back">задняя</option><option value="right">правая</option><option value="front">передняя</option><option value="left">левая</option></select></label>
+<label>Положение <input id="kt_p" type="range" min="0" max="1" step="0.01" value="0.5" style="width:130px"></label>
+<h3>Дверь</h3>
+<small>выбери стену и двигай ползунок</small><br>
+<label>Стена <select id="dr_w"><option value="back">задняя</option><option value="right">правая</option><option value="front">передняя</option><option value="left">левая</option></select></label>
+<label>Положение <input id="dr_p" type="range" min="0" max="1" step="0.01" value="0.91" style="width:130px"></label>
+<h3>Точки: вода, розетки, свет</h3>
+<small>Трубы и кабели идут в стене и под плиткой, наружу выходят только точки.</small>
+<div id="ptsui"></div>
+<input id="pts_json" type="hidden" value="[]">
+<h3>Стены на экране</h3>
+<label>Задняя <select id="ws_back"><option value="show">показать</option><option value="glass">прозрачная</option><option value="hide">скрыть</option></select></label>
+<label>Правая <select id="ws_right"><option value="show">показать</option><option value="glass">прозрачная</option><option value="hide">скрыть</option></select></label>
+<label>Левая <select id="ws_left"><option value="show">показать</option><option value="glass">прозрачная</option><option value="hide">скрыть</option></select></label>
+<label>Передняя <select id="ws_front"><option value="show">показать</option><option value="glass" selected>прозрачная</option><option value="hide">скрыть</option></select></label>
+<div id="fx"></div>
+<div id="schinfo"></div>
+<h3>Итого</h3>
+<div id="info"></div>
+<p><small>3D: тяните мышью или пальцем, колесо приближает. «Развёртка стен»: все стены плоско, подрезка оранжевая, размер подрезки в см. «Печать» печатает развёртку.</small></p>
+</div>
+<div id="main"><canvas id="c"></canvas><button class="btn" id="tog2d" style="display:none">План сверху</button><button class="btn" id="nextbtn">Дальше</button><div id="livebar"></div><div id="mobhint">На телефоне удобно смотреть, ставить точки и смотреть смету. Для точной расстановки лучше компьютер. <span id="mobx" style="position:absolute;right:10px;top:6px;cursor:pointer;font-weight:700">✕</span></div><div id="sharebox"><b id="sh_t">Ссылки</b><div class="row"><div id="sh_c">Заказчику: только 3D, вода, электрика (без цен)</div><input id="sh_cl" readonly><button class="btn" data-cp="sh_cl">Копировать</button></div><div class="row"><div id="sh_m">Мастеру: всё, со сметой и инструкцией</div><input id="sh_ml" readonly><button class="btn" data-cp="sh_ml">Копировать</button></div><div style="font-size:12px;color:#666" id="sh_n">Ссылки откроются у других, когда сайт будет выложен в интернет. Проект записан в самой ссылке.</div><button class="btn" id="sh_x" style="margin-top:8px">Закрыть</button></div><div id="devwrap"><canvas id="dev"></canvas><div id="estdoc" style="display:none;padding:18px;max-width:900px"></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="instruction.js"></script>
+<script src="instruction.uk.js"></script>
+<script src="instruction.en.js"></script>
+<script>
+var q=new URLSearchParams(location.search);
+['l','w','h','tl','tw','fl1','fl2'].forEach(function(k){if(q.get(k))document.getElementById(k).value=q.get(k)});
+var main=document.getElementById('main'),cv=document.getElementById('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+var S=new THREE.Scene();S.background=new THREE.Color(0xf6f2ea);
+var C=new THREE.PerspectiveCamera(50,1,0.1,100);
+S.add(new THREE.AmbientLight(0xffffff,0.75));var D=new THREE.DirectionalLight(0xffffff,0.5);D.position.set(3,6,4);S.add(D);
+var grp=new THREE.Group();S.add(grp);
+var HM='door',VM='bottom',VIEW='3d',LAYER='tile';
+// Словарь: ключ = русский оригинал (как в коде), значения uk/en. Термины на украинском и английском проверить.
+var DICT={uk:{
+'Материалы':'Матеріали','Работы мастеров':'Роботи майстрів','Работа':'Робота','Работы':'Роботи','Расценки на работы':'Розцінки на роботи','оценка Gemini, будет уточнена прайсами':'оцінка Gemini, буде уточнена прайсами','Укладка плитки на пол':'Укладання плитки на підлогу','Укладка плитки на стены':'Укладання плитки на стіни','Установка инсталляции с подвесным унитазом':'Встановлення інсталяції з підвісним унітазом','Установка биде':'Встановлення біде','Монтаж душевого поддона':'Монтаж душового піддона','Укладка фриза (как плитка, за м.п.)':'Укладання фризу (як плитка, за м.п.)','Фриз (бордюр), цена как плитка за м.п.':'Фриз (бордюр), ціна як плитка за м.п.','Затирка швов эпоксидная (работа)':'Затирка швів епоксидна (робота)','Грунтовка стен (работа)':'Ґрунтування стін (робота)','Гидроизоляция пола и стен (работа)':'Гідроізоляція підлоги та стін (робота)','Установка унитаза':'Встановлення унітаза','Установка ванны':'Встановлення ванни','Установка раковины':'Встановлення умивальника','Установка смесителя':'Встановлення змішувача','Установка электробойлера':'Встановлення електробойлера',
+'Плитка настенная 30×60':'Плитка настінна 30×60','Плитка напольная 60×60':'Плитка підлогова 60×60','Клей плиточный, мешок 25 кг':'Клей плитковий, мішок 25 кг','Затирка цементная Ceresit CE 40, 2 кг (в ванную НЕ берём)':'Затирка цементна Ceresit CE 40, 2 кг (у ванну НЕ беремо)','Грунтовка глубокого проникновения, 1 л':'Ґрунтовка глибокого проникнення, 1 л','Унитаз-компакт':'Унітаз-компакт','Тип унитаза':'Тип унітаза','простой':'простий','с инсталляцией':'з інсталяцією','Унитаз подвесной (под инсталляцию)':'Унітаз підвісний (під інсталяцію)','Инсталляция для подвесного унитаза':'Інсталяція для підвісного унітаза','Ванна акриловая 170×70':'Ванна акрилова 170×70','Раковина с пьедесталом':'Умивальник з п\'єдесталом','Смеситель для раковины':'Змішувач для умивальника','Смеситель для ванны':'Змішувач для ванни','Электробойлер 80 л':'Електробойлер 80 л','Труба PPR 20 мм':'Труба PPR 20 мм','Труба канализационная 110 мм':'Труба каналізаційна 110 мм','Розетка влагозащищённая IP44':'Розетка вологозахищена IP44','Затирка эпоксидная двухкомпонентная':'Затирка епоксидна двокомпонентна','Фриз (бордюр)':'Фриз (бордюр)','Смеситель для душа':'Змішувач для душу','нет данных':'немає даних','Позиций без цены':'Позицій без ціни','В итог они не входят.':'До підсумку вони не входять.','Работы мастеров в смету пока не входят.':'Роботи майстрів до кошторису поки не входять.','запасной':'запасний','мешок':'мішок','кг':'кг','л':'л','шт':'шт','м':'м','уп':'уп',
+'м²':'м²','шт.':'шт.','м':'м','см':'см','Фриз':'Фриз','на высоте':'на висоті','запас 10%, фриз 5%':'запас 10%, фриз 5%',
+'3D-вид':'3D-вигляд','Развёртка стен':'Розгортка стін','Сантехсхема':'Схема сантехніки','Электросхема':'Схема електрики','Печать':'Друк',
+'Комната':'Кімната','Длина, м':'Довжина, м','Ширина, м':'Ширина, м','Высота, м':'Висота, м','Плитка, см':'Плитка, см','Пол':'Підлога','Стены':'Стіни',
+'Раскладка':'Розкладка','Порядок':'Порядок','от угла у двери':'від кута біля дверей','симметрично':'симетрично',
+'целые слева, подрезка справа':'цілі зліва, підрізка справа','целые справа, подрезка слева':'цілі справа, підрізка зліва',
+'Подрезка по высоте':'Підрізка по висоті','внизу':'внизу','вверху':'вгорі','пополам: вверху и внизу':'навпіл: вгорі та внизу',
+'Фриз (бордюр, декор-полоса)':'Фриз (бордюр, декоративна смуга)','Добавить фриз на стены':'Додати фриз на стіни','Где':'Де',
+'после ряда №':'після ряду №','на высоте, см от пола':'на висоті, см від підлоги','Высота фриза, см':'Висота фризу, см','Длина шт., см':'Довжина шт., см',
+'по борту ванны (~60 см)':'по борту ванни (~60 см)','по раковине (~85 см)':'по раковині (~85 см)',
+'Высоты примерные, под клиента и плитку подставь свои.':'Висоти орієнтовні, підставте свої під клієнта та плитку.',
+'Стояк (вода и канализация)':'Стояк (вода та каналізація)','задний левый угол':'задній лівий кут','задний правый угол':'задній правий кут',
+'передний левый угол':'передній лівий кут','передний правый угол':'передній правий кут','Стены на экране':'Стіни на екрані',
+'Задняя (с дверью)':'Задня (з дверима)','Правая':'Права','Левая':'Ліва','Передняя':'Передня','показать':'показати','прозрачная':'прозора','скрыть':'сховати',
+'Итого':'Разом','Сантехника':'Сантехніка','задняя':'задня','левая':'ліва','правая':'права','передняя':'передня',
+'Унитаз':'Унітаз','Раковина':'Раковина','Ванна':'Ванна','Зеркало':'Дзеркало','Полотенцесушитель':'Рушникосушарка','Электробойлер':'Електробойлер','Биде':'Біде',
+'Душевая кабина':'Душова кабіна','Душ без кабины (поддон+стекло)':'Душ без кабіни (піддон+скло)',
+'галочка, стена, ползунок вправо-влево':'галочка, стіна, повзунок вправо-вліво',
+'Смета':'Кошторис','Валюта':'Валюта','Язык':'Мова','Курс':'Курс','Материал':'Матеріал','Кол-во':'К-сть','Сумма':'Сума','Всего':'Усього',
+'от':'від','до':'до','Скачать PDF':'Завантажити PDF','Цены ориентировочные, зависят от региона, бренда и города.':'Ціни орієнтовні, залежать від регіону, бренду та міста.',
+'3D: тяните мышью или пальцем, колесо приближает. «Развёртка стен»: все стены плоско, подрезка оранжевая, размер подрезки в см. «Печать» печатает развёртку.':'3D: тягніть мишею або пальцем, колесо наближає. «Розгортка стін»: усі стіни площиною, підрізка помаранчева, розмір підрізки в см. «Друк» друкує розгортку.'
+},en:{
+'Материалы':'Materials','Работы мастеров':'Contractor work','Работа':'Work','Работы':'Labour','Расценки на работы':'Labour rates','оценка Gemini, будет уточнена прайсами':'Gemini estimate, to be refined with price lists','Укладка плитки на пол':'Floor tiling','Укладка плитки на стены':'Wall tiling','Установка инсталляции с подвесным унитазом':'Installation of in-wall frame with wall-hung toilet','Установка биде':'Bidet installation','Монтаж душевого поддона':'Shower tray installation','Укладка фриза (как плитка, за м.п.)':'Frieze laying (priced like tile, per running m)','Фриз (бордюр), цена как плитка за м.п.':'Frieze (border), priced like tile per running m','Затирка швов эпоксидная (работа)':'Epoxy grouting (labour)','Грунтовка стен (работа)':'Wall priming (labour)','Гидроизоляция пола и стен (работа)':'Waterproofing floor and walls (labour)','Установка унитаза':'Toilet installation','Установка ванны':'Bathtub installation','Установка раковины':'Sink installation','Установка смесителя':'Mixer tap installation','Установка электробойлера':'Boiler installation',
+'Плитка настенная 30×60':'Wall tile 30×60','Плитка напольная 60×60':'Floor tile 60×60','Клей плиточный, мешок 25 кг':'Tile adhesive, 25 kg bag','Затирка цементная Ceresit CE 40, 2 кг (в ванную НЕ берём)':'Cement grout Ceresit CE 40, 2 kg (NOT for bathrooms)','Грунтовка глубокого проникновения, 1 л':'Deep-penetration primer, 1 L','Унитаз-компакт':'Close-coupled toilet','Тип унитаза':'Toilet type','простой':'simple','с инсталляцией':'with in-wall frame','Унитаз подвесной (под инсталляцию)':'Wall-hung toilet (for in-wall frame)','Инсталляция для подвесного унитаза':'In-wall frame (installation) for wall-hung toilet','Ванна акриловая 170×70':'Acrylic bathtub 170×70','Раковина с пьедесталом':'Pedestal sink','Смеситель для раковины':'Sink mixer tap','Смеситель для ванны':'Bath mixer tap','Электробойлер 80 л':'Electric boiler 80 L','Труба PPR 20 мм':'PPR pipe 20 mm','Труба канализационная 110 мм':'Sewer pipe 110 mm','Розетка влагозащищённая IP44':'Waterproof socket IP44','Затирка эпоксидная двухкомпонентная':'Two-component epoxy grout','Фриз (бордюр)':'Frieze (border tile)','Смеситель для душа':'Shower mixer','нет данных':'no data','Позиций без цены':'Items without a price','В итог они не входят.':'They are not included in the total.','Работы мастеров в смету пока не входят.':'Contractors\' labour is not included yet.','запасной':'fallback','мешок':'bag','кг':'kg','л':'L','шт':'pcs','м':'m','уп':'pack',
+'м²':'m²','шт.':'pcs','м':'m','см':'cm','Фриз':'Frieze','на высоте':'at height','запас 10%, фриз 5%':'10% spare, frieze 5%',
+'3D-вид':'3D view','Развёртка стен':'Wall layout','Сантехсхема':'Plumbing plan','Электросхема':'Electrical plan','Печать':'Print',
+'Комната':'Room','Длина, м':'Length, m','Ширина, м':'Width, m','Высота, м':'Height, m','Плитка, см':'Tile, cm','Пол':'Floor','Стены':'Walls',
+'Раскладка':'Layout','Порядок':'Order','от угла у двери':'from the door corner','симметрично':'symmetrical',
+'целые слева, подрезка справа':'full tiles left, cut on the right','целые справа, подрезка слева':'full tiles right, cut on the left',
+'Подрезка по высоте':'Cut by height','внизу':'at the bottom','вверху':'at the top','пополам: вверху и внизу':'split: top and bottom',
+'Фриз (бордюр, декор-полоса)':'Frieze (border, decorative strip)','Добавить фриз на стены':'Add a frieze to the walls','Где':'Where',
+'после ряда №':'after row no.','на высоте, см от пола':'at height, cm from the floor','Высота фриза, см':'Frieze height, cm','Длина шт., см':'Piece length, cm',
+'по борту ванны (~60 см)':'at the bath rim (~60 cm)','по раковине (~85 см)':'at the sink (~85 cm)',
+'Высоты примерные, под клиента и плитку подставь свои.':'Heights are approximate; adjust to the client and the tile.',
+'Стояк (вода и канализация)':'Riser (water and sewer)','задний левый угол':'back left corner','задний правый угол':'back right corner',
+'передний левый угол':'front left corner','передний правый угол':'front right corner','Стены на экране':'Walls on screen',
+'Задняя (с дверью)':'Back (with the door)','Правая':'Right','Левая':'Left','Передняя':'Front','показать':'show','прозрачная':'transparent','скрыть':'hide',
+'Итого':'Total','Сантехника':'Fixtures','задняя':'back','левая':'left','правая':'right','передняя':'front',
+'Унитаз':'Toilet','Раковина':'Sink','Ванна':'Bathtub','Зеркало':'Mirror','Полотенцесушитель':'Towel warmer','Электробойлер':'Electric boiler','Биде':'Bidet',
+'Душевая кабина':'Shower cabin','Душ без кабины (поддон+стекло)':'Walk-in shower (tray + glass)',
+'галочка, стена, ползунок вправо-влево':'tick, wall, slider left-right',
+'Смета':'Estimate','Валюта':'Currency','Язык':'Language','Курс':'Rate','Материал':'Item','Кол-во':'Qty','Сумма':'Amount','Всего':'Total',
+'от':'from','до':'to','Скачать PDF':'Download PDF','Цены ориентировочные, зависят от региона, бренда и города.':'Prices are approximate and depend on region, brand and city.',
+'3D: тяните мышью или пальцем, колесо приближает. «Развёртка стен»: все стены плоско, подрезка оранжевая, размер подрезки в см. «Печать» печатает развёртку.':'3D: drag with the mouse or finger, the wheel zooms. "Wall layout": all walls flat, cuts in orange with size in cm. "Print" prints the layout.'
+}};
+
+Object.assign(DICT.uk,{"Тёплый пол: нагревательный кабель": "Тепла підлога: нагрівальний кабель", "Самовыравнивающаяся термосмесь (слой ~20 мм)": "Самовирівнювальна термосуміш (шар ~20 мм)", "Штробление под кабель тёплого пола": "Штроблення під кабель теплої підлоги", "Заливка самовыравнивающей смеси (до 20 мм)": "Заливання самовирівнювальної суміші (до 20 мм)","Цена за ед.":"Ціна за од.","Цемент М500, мешок 25 кг": "Цемент М500, мішок 25 кг", "Песок строительный": "Пісок будівельний", "Щебень гранитный": "Щебінь гранітний", "Пенополистирол/ЭППС 50 мм": "Пінополістирол/ЕППС 50 мм", "Сетка штукатурная армирующая": "Сітка штукатурна армувальна", "Маяки штукатурные": "Маяки штукатурні", "Бетонконтакт": "Бетонконтакт", "Гидроизоляция: плёнка/ткань": "Гідроізоляція: плівка/тканина", "Тёплый пол электрический (мат)": "Тепла підлога електрична (мат)", "Тёплый пол водяной (труба 16 мм)": "Тепла підлога водяна (труба 16 мм)", "Штукатурка стен по маякам (ЦПС)": "Штукатурка стін по маяках (ЦПС)", "Грунтование стен акриловым": "Ґрунтування стін акриловим", "Грунтование бетонконтактом": "Ґрунтування бетонконтактом", "Сетка под штукатурку (монтаж)": "Сітка під штукатурку (монтаж)", "Набрызг (работа)": "Набризк (робота)", "Стяжка пола цем.-песч. с армированием": "Стяжка підлоги цем.-піщ. з армуванням", "Подсыпка щебня (работа)": "Підсипка щебеню (робота)", "Укладка пенополистирола (работа)": "Укладання пінополістиролу (робота)", "Гидроизоляция под стяжку (работа)": "Гідроізоляція під стяжку (робота)", "Монтаж тёплого пола (работа)": "Монтаж теплої підлоги (робота)", "т": "т", "м.п.": "м.п.", "кг": "кг"});Object.assign(DICT.en,{"Тёплый пол: нагревательный кабель": "Underfloor heating cable", "Самовыравнивающаяся термосмесь (слой ~20 мм)": "Self-levelling thermal screed (~20 mm layer)", "Штробление под кабель тёплого пола": "Chasing for heating cable", "Заливка самовыравнивающей смеси (до 20 мм)": "Self-levelling pour (up to 20 mm)","Цена за ед.":"Unit price","Цемент М500, мешок 25 кг": "Cement M500, 25 kg bag", "Песок строительный": "Building sand", "Щебень гранитный": "Granite crushed stone", "Пенополистирол/ЭППС 50 мм": "EPS/XPS foam 50 mm", "Сетка штукатурная армирующая": "Plaster reinforcing mesh", "Маяки штукатурные": "Plaster beacons", "Бетонконтакт": "Concrete-contact primer", "Гидроизоляция: плёнка/ткань": "Waterproofing: film/fabric", "Тёплый пол электрический (мат)": "Electric underfloor heating (mat)", "Тёплый пол водяной (труба 16 мм)": "Water underfloor heating (16 mm pipe)", "Штукатурка стен по маякам (ЦПС)": "Wall plastering on beacons (cement-sand)", "Грунтование стен акриловым": "Wall priming, acrylic", "Грунтование бетонконтактом": "Priming with concrete-contact", "Сетка под штукатурку (монтаж)": "Plaster mesh (installation)", "Набрызг (работа)": "Splash coat (labour)", "Стяжка пола цем.-песч. с армированием": "Reinforced cement-sand floor screed", "Подсыпка щебня (работа)": "Gravel bedding (labour)", "Укладка пенополистирола (работа)": "Foam laying (labour)", "Гидроизоляция под стяжку (работа)": "Waterproofing under screed (labour)", "Монтаж тёплого пола (работа)": "Underfloor heating installation (labour)"});
+Object.assign(DICT.uk,{"Штукатурка стен и стяжка пола": "Штукатурка стін і стяжка підлоги", "Штукатурка стен, толщина мм": "Штукатурка стін, товщина мм", "Грунт перед штукатуркой": "Ґрунтовка перед штукатуркою", "акриловый": "акрилова", "бетонконтакт": "бетонконтакт", "не нужен": "не потрібна", "Набрызг (первый слой)": "Набризк (перший шар)", "Армирующая сетка": "Армувальна сітка", "Маяки": "Маяки", "Стяжка пола, толщина мм": "Стяжка підлоги, товщина мм", "Подсыпка щебня (100 мм)": "Підсипка щебеню (100 мм)", "Пенополистирол/ЭППС (50 мм)": "Пінополістирол/ЕППС (50 мм)", "Гидроизоляция под стяжку (плёнка/ткань)": "Гідроізоляція під стяжку (плівка/тканина)", "Тёплый пол": "Тепла підлога", "нет": "немає", "электрический (мат)": "електрична (мат)", "электрический (кабель в штробе + самовыравнивающая смесь)": "електрична (кабель у штробі + самовирівнювальна суміш)", "водяной (труба)": "водяна (труба)", "Что нужно, зависит от объекта: включай и выключай.": "Що потрібно, залежить від об'єкта: вмикайте і вимикайте.", "Бойлер и трубы": "Бойлер і труби", "Бойлер: высота низа от пола, см": "Бойлер: висота низу від підлоги, см", "Литраж": "Літраж", "30 л": "30 л", "50 л": "50 л", "80 л": "80 л", "100 л": "100 л", "150 л": "150 л", "Система труб": "Система труб", "полипропилен (пайка)": "поліпропілен (паяння)", "металлопласт (пресс/резьба)": "металопластик (прес/різьба)", "медь": "мідь", "Магистраль Ø": "Магістраль Ø", "подводки Ø 20": "підведення Ø 20", "Повысительный насос (фильтр, обратный клапан, реле)": "Підвищувальний насос (фільтр, зворотний клапан, реле)", "Сантехника: раскладка": "Сантехніка: розкладка", "Вода": "Вода", "Канализация": "Каналізація", "Труба Ø": "Труба Ø", "Угольники Ø": "Кутики Ø", "Тройники": "Трійники", "Шаровые краны": "Кульові крани", "Американки": "Американки", "Уголки с креплением под смеситель": "Кутики з кріпленням під змішувач", "Угловые краны (унитаз, раковина)": "Кутові крани (унітаз, раковина)", "Группа безопасности бойлера": "Група безпеки бойлера", "Насос": "Насос", "Фильтр": "Фільтр", "Обратный клапан": "Зворотний клапан", "Манометр/реле": "Манометр/реле", "Гибкая подводка": "Гнучка підводка", "Отводы Ø110": "Відводи Ø110", "Отводы Ø50": "Відводи Ø50", "Тройники 110/50": "Трійники 110/50", "Трапы": "Трапи", "Ревизия": "Ревізія", "Вентиляция стояка, м": "Вентиляція стояка, м", "Система": "Система", "Синее: холодная, красное: горячая, серое: канализация (под плиткой). Жёлтое: американки, цветные кружки: краны, зелёный блок: группа безопасности бойлера. Чтобы удобнее смотреть, скрой стены.": "Синє: холодна, червоне: гаряча, сіре: каналізація (під плиткою). Жовте: американки, кольорові кружки: крани, зелений блок: група безпеки бойлера. Щоб зручніше дивитися, сховай стіни.", "Уклон: Ø110 ~2 см/м, Ø50 ~3,5 см/м. Количества ориентировочные (+запас 10% при покупке).": "Ухил: Ø110 ~2 см/м, Ø50 ~3 см/м. Кількості орієнтовні (+запас 10% при купівлі).", "полипропилен": "поліпропілен", "металлопласт": "металопластик", "PEX": "PEX", "Труба водопроводная (магистраль)": "Труба водопровідна (магістраль)", "Труба водопроводная Ø20": "Труба водопровідна Ø20", "Угольник водопроводный (магистраль)": "Кутик водопровідний (магістраль)", "Угольник водопроводный Ø20": "Кутик водопровідний Ø20", "Тройник водопроводный": "Трійник водопровідний", "Кран шаровой": "Кран кульовий", "Американка (разъёмное соединение)": "Американка (рознімне з'єднання)", "Уголок с креплением под смеситель": "Кутик з кріпленням під змішувач", "Кран угловой (унитаз/раковина)": "Кран кутовий (унітаз/раковина)", "Насос повысительный": "Насос підвищувальний", "Фильтр механической очистки": "Фільтр механічного очищення", "Клапан обратный": "Клапан зворотний", "Манометр / реле давления": "Манометр / реле тиску", "Подводка гибкая": "Підводка гнучка", "Труба канализационная Ø110": "Труба каналізаційна Ø110", "Труба канализационная Ø50": "Труба каналізаційна Ø50", "Отвод канализационный Ø110": "Відвід каналізаційний Ø110", "Отвод канализационный Ø50": "Відвід каналізаційний Ø50", "Тройник канализационный 110/50": "Трійник каналізаційний 110/50", "Трап душевой Ø50": "Трап душовий Ø50", "Ревизия Ø110": "Ревізія Ø110", "Труба вентиляции стояка Ø110": "Труба вентиляції стояка Ø110"});Object.assign(DICT.en,{"Штукатурка стен и стяжка пола": "Wall plaster and floor screed", "Штукатурка стен, толщина мм": "Wall plaster, thickness mm", "Грунт перед штукатуркой": "Primer before plastering", "акриловый": "acrylic", "бетонконтакт": "concrete-contact", "не нужен": "not needed", "Набрызг (первый слой)": "Splash coat (first layer)", "Армирующая сетка": "Reinforcing mesh", "Маяки": "Beacons", "Стяжка пола, толщина мм": "Floor screed, thickness mm", "Подсыпка щебня (100 мм)": "Gravel bedding (100 mm)", "Пенополистирол/ЭППС (50 мм)": "EPS/XPS foam (50 mm)", "Гидроизоляция под стяжку (плёнка/ткань)": "Waterproofing under screed (film/fabric)", "Тёплый пол": "Underfloor heating", "нет": "none", "электрический (мат)": "electric (mat)", "электрический (кабель в штробе + самовыравнивающая смесь)": "electric (cable in chase + self-levelling mix)", "водяной (труба)": "water (pipe)", "Что нужно, зависит от объекта: включай и выключай.": "What is needed depends on the site: switch on and off.", "Бойлер и трубы": "Boiler and pipes", "Бойлер: высота низа от пола, см": "Boiler: bottom height from floor, cm", "Литраж": "Volume", "30 л": "30 L", "50 л": "50 L", "80 л": "80 L", "100 л": "100 L", "150 л": "150 L", "Система труб": "Pipe system", "полипропилен (пайка)": "polypropylene (welded)", "металлопласт (пресс/резьба)": "metal-plastic (press/thread)", "медь": "copper", "Магистраль Ø": "Main Ø", "подводки Ø 20": "branches Ø 20", "Повысительный насос (фильтр, обратный клапан, реле)": "Booster pump (filter, check valve, switch)", "Сантехника: раскладка": "Plumbing layout", "Вода": "Water", "Канализация": "Sewer", "Труба Ø": "Pipe Ø", "Угольники Ø": "Elbows Ø", "Тройники": "Tees", "Шаровые краны": "Ball valves", "Американки": "Union fittings", "Уголки с креплением под смеситель": "Wall elbows for mixer", "Угловые краны (унитаз, раковина)": "Angle valves (toilet, sink)", "Группа безопасности бойлера": "Boiler safety group", "Насос": "Pump", "Фильтр": "Filter", "Обратный клапан": "Check valve", "Манометр/реле": "Gauge/switch", "Гибкая подводка": "Flexible hose", "Отводы Ø110": "Bends Ø110", "Отводы Ø50": "Bends Ø50", "Тройники 110/50": "Tees 110/50", "Трапы": "Floor drains", "Ревизия": "Cleanout", "Вентиляция стояка, м": "Stack vent, m", "Система": "System", "Синее: холодная, красное: горячая, серое: канализация (под плиткой). Жёлтое: американки, цветные кружки: краны, зелёный блок: группа безопасности бойлера. Чтобы удобнее смотреть, скрой стены.": "Blue: cold, red: hot, grey: sewer (under tiles). Yellow: unions, coloured dots: valves, green block: boiler safety group. Hide walls for a better view.", "Уклон: Ø110 ~2 см/м, Ø50 ~3,5 см/м. Количества ориентировочные (+запас 10% при покупке).": "Slope: Ø110 ~2 cm/m, Ø50 ~3 cm/m. Quantities are approximate (+10% reserve when buying).", "полипропилен": "polypropylene", "металлопласт": "metal-plastic", "PEX": "PEX", "Труба водопроводная (магистраль)": "Water pipe (main)", "Труба водопроводная Ø20": "Water pipe Ø20", "Угольник водопроводный (магистраль)": "Water elbow (main)", "Угольник водопроводный Ø20": "Water elbow Ø20", "Тройник водопроводный": "Water tee", "Кран шаровой": "Ball valve", "Американка (разъёмное соединение)": "Union fitting (american)", "Уголок с креплением под смеситель": "Wall elbow for mixer", "Кран угловой (унитаз/раковина)": "Angle valve (toilet/sink)", "Насос повысительный": "Booster pump", "Фильтр механической очистки": "Mechanical filter", "Клапан обратный": "Check valve", "Манометр / реле давления": "Pressure gauge / switch", "Подводка гибкая": "Flexible hose", "Труба канализационная Ø110": "Sewer pipe Ø110", "Труба канализационная Ø50": "Sewer pipe Ø50", "Отвод канализационный Ø110": "Sewer bend Ø110", "Отвод канализационный Ø50": "Sewer bend Ø50", "Тройник канализационный 110/50": "Sewer tee 110/50", "Трап душевой Ø50": "Shower drain Ø50", "Ревизия Ø110": "Cleanout Ø110", "Труба вентиляции стояка Ø110": "Stack vent pipe Ø110"});
+Object.assign(DICT.uk,{'Гидроаккумулятор 8–24 л':'Гідроакумулятор 8–24 л','Расширительный бак':'Розширювальний бак','л':'л','Расширительный бак для ГВС (8–12% от бойлера)':'Розширювальний бак для ГВП (8–12% від бойлера)','Муфты':'Муфти','Заглушки':'Заглушки','Клипсы':'Кліпси','Утеплитель труб, м':'Утеплювач труб, м','Комбинированные муфты с резьбой':'Комбіновані муфти з різьбою','Муфта соединительная':'Муфта з\'єднувальна','Заглушка (на время опрессовки)':'Заглушка (на час опресування)','Клипса/крепёж трубы':'Кліпса/кріплення труби','Теплоизоляция труб (6–9 мм)':'Теплоізоляція труб (6–9 мм)','Муфта комбинированная с резьбой':'Муфта комбінована з різьбою','Компактный насос поднимает давление на 0,8–1,5 бар. Если на вводе давления почти нет, нужна насосная станция с реле и гидроаккумулятором.':'Компактний насос піднімає тиск на 0,8–1,5 бар. Якщо на вводі тиску майже немає, потрібна насосна станція з реле і гідроакумулятором.'});
+Object.assign(DICT.en,{'Гидроаккумулятор 8–24 л':'Pressure tank 8–24 L','Расширительный бак':'Expansion tank','л':'L','Расширительный бак для ГВС (8–12% от бойлера)':'Expansion tank for hot water (8–12% of boiler)','Муфты':'Couplings','Заглушки':'Caps','Клипсы':'Pipe clips','Утеплитель труб, м':'Pipe insulation, m','Комбинированные муфты с резьбой':'Threaded adapters','Муфта соединительная':'Coupling','Заглушка (на время опрессовки)':'Cap (for pressure test)','Клипса/крепёж трубы':'Pipe clip','Теплоизоляция труб (6–9 мм)':'Pipe insulation (6–9 mm)','Муфта комбинированная с резьбой':'Threaded adapter','Компактный насос поднимает давление на 0,8–1,5 бар. Если на вводе давления почти нет, нужна насосная станция с реле и гидроаккумулятором.':'A compact pump adds only 0.8–1.5 bar. If incoming pressure is almost zero, a pumping station with a pressure switch and accumulator is needed.'});
+Object.assign(DICT.uk,{'Ревизия':'Ревізія','Трап':'Трап','Холодная Ø':'Холодна Ø','Горячая Ø':'Гаряча Ø','Бойлер':'Бойлер','Стояк Ø110 (вент. выше кровли)':'Стояк Ø110 (вент. вище покрівлі)','Группа безопасности':'Група безпеки'});
+Object.assign(DICT.en,{'Ревизия':'Cleanout','Трап':'Floor drain','Бойлер':'Boiler','Стояк Ø110 (вент. выше кровли)':'Stack Ø110 (vent above roof)','Группа безопасности':'Safety group'});
+Object.assign(DICT.uk,{"Инструкция": "Інструкція","Инструкция: от голых стен до плитки": "Інструкція: від голих стін до плитки","Пошагово, с материалами, рецептами, временем и проверками. Нажми на этап, чтобы развернуть. Цифры ориентировочные, смотри техкарты производителей.": "Покроково, з матеріалами, рецептами, часом і перевірками. Натисни на етап, щоб розгорнути. Цифри орієнтовні, дивись техкарти виробників.","Важно": "Важливо","Общие правила для всех этапов": "Загальні правила для всіх етапів","Зачем": "Навіщо","Что будет, если пропустить": "Що буде, якщо пропустити","Сколько ждать до следующего этапа": "Скільки чекати до наступного етапу","Безопасность": "Безпека","Материалы и инструменты": "Матеріали та інструменти","Шаги": "Кроки","Рецепты и пропорции": "Рецепти та пропорції","Как проверить": "Як перевірити","Типичные ошибки": "Типові помилки","Как зависит от объекта": "Як залежить від об'єкта","Источники: нормы ДБН, техкарты Ceresit, Knauf, Mapei, практика мастеров. Сводка проверена помощниками (Рэмбо, Gemini, ChatGPT).": "Джерела: норми ДБН, техкарти Ceresit, Knauf, Mapei, практика майстрів. Зведення перевірено помічниками (Рембо, Gemini, ChatGPT).","Плитка 8–10 мм на клее 5–8 мм": "Плитка 8–10 мм на клеї 5–8 мм","Стяжка 40–60 мм (сетка 50×50×3)": "Стяжка 40–60 мм (сітка 50×50×3)","Плёнка 200 мкм (нахлёст 10–15 см)": "Плівка 200 мкм (напуск 10–15 см)","ЭППС 50 мм": "ЕППС 50 мм","Песок 50 мм (уплотнить)": "Пісок 50 мм (ущільнити)","Щебень 100 мм (уплотнить)": "Щебінь 100 мм (ущільнити)","Грунт / основание": "Ґрунт / основа","Демпферная лента 8–10 мм по периметру": "Демпферна стрічка 8–10 мм по периметру","Слои сверху вниз. Уклон к трапу 1–2 см на метр.": "Шари зверху вниз. Ухил до трапа 1–2 см на метр.","Стена": "Стіна","1  Грунтовка": "1  Ґрунтування","2  Набрызг 3–5 мм (если нужен)": "2  Оббризк 3–5 мм (якщо потрібен)","3  Сетка (если нужна)": "3  Сітка (за потреби)","4  Маяки: шаг около 1,5 м, по отвесу": "4  Маяки: крок ~1,5 м, по виску","5  Слой раствора до 20 мм за проход": "5  Шар розчину до 20 мм за прохід","6  Правило 2 м, затирка тёркой": "6  Правило 2 м, затирання тертям","7  Увлажнять 2–3 суток": "7  Зволожувати 2–3 доби","8  Сушить по техкарте": "8  Сушити за техкартою","Вид сверху, трубы под полом. Поворот = два отвода по 45°.": "Вигляд зверху, труби під підлогою. Поворот = два відводи по 45°.","Стояк Ø110": "Стояк Ø110","ревизия": "ревізія","унитаз, Ø110, уклон 2 см/м": "унітаз, Ø110, ухил 2 см/м","раковина Ø50, уклон 3,5 см/м": "раковина Ø50, ухил 3,5 см/м","трап в душе Ø50": "трап у душі Ø50","1-й слой, потом 2-й крест-накрест": "1-й шар, потім 2-й навхрест","Заход на стены: не менее 200 мм (пол)": "Захід на стіни: не менше 200 мм (підлога)","Душ без поддона: до 2–2,2 м": "Душ без піддона: до 2–2,2 м","Ванна: не менее 500 мм выше борта": "Ванна: не менше 500 мм вище борту","Жёлтое: лента 120 мм в углу": "Жовте: стрічка 120 мм у куті","Стена → штукатурка → грунт → гидро": "Стіна → штукатурка → ґрунт → гідро","→ клей C2 (гребёнка 8–10 мм) → плитка": "→ клей C2 (гребінка 8–10 мм) → плитка","Швы 2–3 мм (крестики)": "Шви 2–3 мм (хрестики)","Большой формат: клей и на стену и на плитку": "Великий формат: клей і на стіну, і на плитку","За день не больше 3–4 рядов": "За день не більше 3–4 рядів","Простукивай: пустот быть не должно": "Простукуй: порожнин бути не повинно","контрольная линия +1 м по периметру": "контрольна лінія +1 м по периметру","Ширина": "Ширина","Длина": "Довжина","Проверь диагонали, правило 2 м, отвес": "Перевір діагоналі, правило 2 м, виска","стояк": "стояк"});
+Object.assign(DICT.en,{"Инструкция": "Guide","Инструкция: от голых стен до плитки": "Guide: from bare walls to tiles","Пошагово, с материалами, рецептами, временем и проверками. Нажми на этап, чтобы развернуть. Цифры ориентировочные, смотри техкарты производителей.": "Step by step, with materials, recipes, timing and checks (text in Russian or Ukrainian). Click a stage to expand. Figures are approximate, see manufacturers' datasheets.","Важно": "Important","Общие правила для всех этапов": "General rules for all stages","Зачем": "Why","Что будет, если пропустить": "What happens if skipped","Сколько ждать до следующего этапа": "Waiting time before next stage","Безопасность": "Safety","Материалы и инструменты": "Materials and tools","Шаги": "Steps","Рецепты и пропорции": "Recipes and proportions","Как проверить": "How to check","Типичные ошибки": "Common mistakes","Как зависит от объекта": "Depends on the site","Источники: нормы ДБН, техкарты Ceresit, Knauf, Mapei, практика мастеров. Сводка проверена помощниками (Рэмбо, Gemini, ChatGPT).": "Sources: DBN norms, Ceresit, Knauf, Mapei datasheets, builders' practice. Reviewed by assistants (Rambo, Gemini, ChatGPT).","Плитка 8–10 мм на клее 5–8 мм": "Tile 8–10 mm on adhesive 5–8 mm","Стяжка 40–60 мм (сетка 50×50×3)": "Screed 40–60 mm (mesh 50×50×3)","Плёнка 200 мкм (нахлёст 10–15 см)": "Film 200 µm (overlap 10–15 cm)","ЭППС 50 мм": "XPS 50 mm","Песок 50 мм (уплотнить)": "Sand 50 mm (compact)","Щебень 100 мм (уплотнить)": "Gravel 100 mm (compact)","Грунт / основание": "Ground / base","Демпферная лента 8–10 мм по периметру": "Edge strip 8–10 mm around perimeter","Слои сверху вниз. Уклон к трапу 1–2 см на метр.": "Layers top to bottom. Slope to drain 1–2 cm per metre.","Стена": "Wall","Стояк Ø110": "Stack Ø110","ревизия": "cleanout","трап в душе Ø50": "shower drain Ø50","Ширина": "Width","Длина": "Length","стояк": "stack"});
+Object.assign(DICT.uk,{'Насос':'Насос'});
+Object.assign(DICT.en,{'Насос':'Pump'});
+Object.assign(DICT.uk,{"Пояснения по результатам": "Пояснення за результатами", "Вентиляция": "Вентиляція", "объём": "об'єм", "вентилятор": "вентилятор", "с запасом": "із запасом", "для совмещённого санузла по нормам около 50 м³/ч, подбирай не меньше расчёта и от 90 м³/ч; воздуховод": "для суміщеного санвузла за нормами близько 50 м³/год, добирай не менше розрахунку і від 90 м³/год; повітровід", "мм, обратный клапан, вытяжка 10–20 см от потолка, приток: зазор под дверью 15–20 мм.": "мм, зворотний клапан, витяжка 10–20 см від стелі, приплив: зазор під дверима 15–20 мм.", "Тёплый пол": "Тепла підлога", "мощность около": "потужність близько", "Вт": "Вт", "Вт/м²": "Вт/м²", "для первого этажа над грунтом": "для першого поверху над ґрунтом", "шаг кабеля 7,5–12,5 см, терморегулятор снаружи ванной, датчик в трубке Ø16": "крок кабелю 7,5–12,5 см, терморегулятор зазвичай поза ванною, датчик у трубці Ø16", "Отдельная линия, защита и УЗО по проекту электрика (для розеточных линий УЗО не более 30 мА по ДБН В.2.5-23:2025).": "Окрема лінія, захист і ПЗВ за проєктом електрика (для розеткових ліній ПЗВ не більше 30 мА за ДБН В.2.5-23:2025).", "Электрика": "Електрика", "Ориентир для электрика: свет и вентилятор 3×1,5 мм², розетки и бойлер 3×2,5 мм², автоматы 10–16 А, УЗО для розеток не более 30 мА (ДБН В.2.5-23:2025), ДСУП по проекту. Электрические зоны ванной определяются по ДСТУ HD 60364-7-701, а не одним расстоянием. Работы выполняет квалифицированный электрик.": "Орієнтир для електрика: світло і вентилятор 3×1,5 мм², розетки та бойлер 3×2,5 мм², автомати 10–16 А, ПЗВ для розеток не більше 30 мА (ДБН В.2.5-23:2025), ДСУП за проєктом. Електричні зони ванної визначають за ДСТУ HD 60364-7-701, а не однією відстанню. Роботи виконує кваліфікований електрик.", "Гидроизоляция": "Гідроізоляція", "2 слоя крест-накрест; пол сплошь, на стены не менее 20 см; в душе без поддона стены до 2–2,2 м; у ванны не менее 50 см выше борта; лента 120 мм по углам, манжеты на выводы.": "2 шари навхрест; підлога суцільно, на стіни не менше 20 см; у душі без піддона стіни до 2–2,2 м; біля ванни не менше 50 см вище борту; стрічка 120 мм по кутах, манжети на виводи.", "Порядок работ и паузы между этапами": "Порядок робіт і паузи між етапами", "Этап": "Етап", "Время": "Час", "Ждать до следующего": "Чекати до наступного", "Источник: Gemini, ChatGPT, ДБН Украины. Все сроки и расходы ориентировочные, смотри техкарты материалов.": "Джерела: Gemini, ChatGPT, ДБН України. Усі терміни та витрати орієнтовні, дивись техкарти матеріалів.", "Пояснения": "Пояснення", "Перегородки, рама инсталляции": "Перегородки, рама інсталяції", "1–2 дня": "1–2 дні", "12–24 часа": "12–24 години", "Черновая разводка канализации, воды, электрики (опрессовка до штроб)": "Чорнова розводка каналізації, води, електрики (опресування до штроб)", "2–4 дня": "2–4 дні", "не нужно": "не потрібно", "Штукатурка стен по маякам": "Штукатурка стін по маяках", "2–3 дня": "2–3 дні", "по техкарте (ориентир 1–2 недели на 10 мм слоя)": "за техкартою (орієнтир 1–2 тижні на 10 мм шару)", "Утепление пола и стяжка 40–60 мм": "Утеплення підлоги та стяжка 40–60 мм", "до 28 суток, смотри остаточную влажность по техкарте": "до 28 діб, дивись залишкову вологість за техкартою", "Грунт и гидроизоляция, 2 слоя и лента": "Ґрунт і гідроізоляція, 2 шари та стрічка", "интервалы по техкарте (часто 3–6 ч между слоями)": "інтервали за техкартою (часто 3–6 год між шарами)", "Тёплый пол (кабель в нивелирмассу 10–15 мм или мат в клей)": "Тепла підлога (кабель у самовирівнювальну суміш 10–15 мм або мат у клей)", "0,5–1 день": "0,5–1 день", "2–5 суток для смеси, мат сразу": "2–5 діб для суміші, мат одразу", "Плитка на стены и пол (эластичный клей C2)": "Плитка на стіни та підлогу (еластичний клей C2)", "4–7 дней": "4–7 днів", "24–48 ч до затирки": "24–48 год до затирання", "Затирка швов, силикон в углах": "Затирка швів, силікон у кутах", "до воды по техкарте затирки и герметика; тёплый пол по паспорту системы": "до води за техкартою затирки та герметика; тепла підлога за паспортом системи"});
+Object.assign(DICT.en,{"Пояснения по результатам": "Notes on the results", "Вентиляция": "Ventilation", "объём": "volume", "вентилятор": "fan", "с запасом": "with reserve", "для совмещённого санузла по нормам около 50 м³/ч, подбирай не меньше расчёта и от 90 м³/ч; воздуховод": "for a combined bathroom the norm is about 50 m³/h, choose not less than the calculation and from 90 m³/h; duct", "мм, обратный клапан, вытяжка 10–20 см от потолка, приток: зазор под дверью 15–20 мм.": "mm, check valve, extract 10–20 cm below the ceiling, air supply: 15–20 mm gap under the door.", "Тёплый пол": "Underfloor heating", "мощность около": "power about", "Вт": "W", "Вт/м²": "W/m²", "для первого этажа над грунтом": "for a ground floor over soil", "шаг кабеля 7,5–12,5 см, терморегулятор снаружи ванной, датчик в трубке Ø16": "cable spacing 7.5–12.5 cm, thermostat usually outside the bathroom, sensor in a Ø16 tube", "Отдельная линия, защита и УЗО по проекту электрика (для розеточных линий УЗО не более 30 мА по ДБН В.2.5-23:2025).": "Separate line, protection and RCD per the electrician's design (RCD up to 30 mA for socket lines per DBN B.2.5-23:2025).", "Электрика": "Electrics", "Ориентир для электрика: свет и вентилятор 3×1,5 мм², розетки и бойлер 3×2,5 мм², автоматы 10–16 А, УЗО для розеток не более 30 мА (ДБН В.2.5-23:2025), ДСУП по проекту. Электрические зоны ванной определяются по ДСТУ HD 60364-7-701, а не одним расстоянием. Работы выполняет квалифицированный электрик.": "Guidance for the electrician: lights and fan 3×1.5 mm², sockets and boiler 3×2.5 mm², breakers 10–16 A, RCD for sockets up to 30 mA (DBN B.2.5-23:2025), equipotential bonding per design. Bathroom electrical zones are defined by DSTU HD 60364-7-701, not by one distance. Work must be done by a qualified electrician.", "Гидроизоляция": "Waterproofing", "2 слоя крест-накрест; пол сплошь, на стены не менее 20 см; в душе без поддона стены до 2–2,2 м; у ванны не менее 50 см выше борта; лента 120 мм по углам, манжеты на выводы.": "2 coats crosswise; floor fully, up the walls at least 20 cm; in a tray-less shower walls up to 2–2.2 m; at the bath at least 50 cm above the rim; 120 mm tape in corners, collars on pipe outlets.", "Порядок работ и паузы между этапами": "Order of work and waiting times", "Этап": "Stage", "Время": "Time", "Ждать до следующего": "Wait before next", "Источник: Gemini, ChatGPT, ДБН Украины. Все сроки и расходы ориентировочные, смотри техкарты материалов.": "Sources: Gemini, ChatGPT, Ukrainian DBN. All times and quantities are approximate, see material datasheets.", "Перегородки, рама инсталляции": "Partitions, installation frame", "1–2 дня": "1–2 days", "12–24 часа": "12–24 hours", "Черновая разводка канализации, воды, электрики (опрессовка до штроб)": "Rough sewer, water and electrics (pressure test before closing chases)", "2–4 дня": "2–4 days", "не нужно": "not needed", "Штукатурка стен по маякам": "Wall plastering on beacons", "2–3 дня": "2–3 days", "по техкарте (ориентир 1–2 недели на 10 мм слоя)": "per datasheet (about 1–2 weeks per 10 mm of layer)", "Утепление пола и стяжка 40–60 мм": "Floor insulation and 40–60 mm screed", "до 28 суток, смотри остаточную влажность по техкарте": "up to 28 days, check residual moisture per datasheet", "Грунт и гидроизоляция, 2 слоя и лента": "Primer and waterproofing, 2 coats and tape", "интервалы по техкарте (часто 3–6 ч между слоями)": "intervals per datasheet (often 3–6 h between coats)", "Тёплый пол (кабель в нивелирмассу 10–15 мм или мат в клей)": "Underfloor heating (cable in 10–15 mm self-levelling mix or mat in adhesive)", "0,5–1 день": "0.5–1 day", "2–5 суток для смеси, мат сразу": "2–5 days for the mix, mat immediately", "Плитка на стены и пол (эластичный клей C2)": "Tiles on walls and floor (flexible C2 adhesive)", "4–7 дней": "4–7 days", "24–48 ч до затирки": "24–48 h before grouting", "Затирка швов, силикон в углах": "Grouting, silicone in corners", "до воды по техкарте затирки и герметика; тёплый пол по паспорту системы": "until water per grout and sealant datasheets; underfloor heating per system manual"});
+Object.assign(DICT.uk,{"Тройник канализационный 110/50 (45°)": "Трійник каналізаційний 110/50 (45°)", "Тройник канализационный 50/50 (45°)": "Трійник каналізаційний 50/50 (45°)", "Манжета резиновая 50/40 под сифон": "Манжета гумова 50/40 під сифон", "Хомут крепления канализации": "Хомут кріплення каналізації", "Гидроизоляция: мастика обмазочная (2 слоя)": "Гідроізоляція: мастика обмазувальна (2 шари)", "Гидроизоляционная лента 120 мм": "Гідроізоляційна стрічка 120 мм", "Манжета гидроизоляционная на выводы труб/трап": "Манжета гідроізоляційна на виводи труб/трап", "Вентилятор вытяжной (с обратным клапаном)": "Вентилятор витяжний (зі зворотним клапаном)", "Воздуховод Ø100 (до выхода)": "Повітровід Ø100 (до виходу)", "Бетонконтакт": "Бетонконтакт", "Фриз (бордюр)": "Фриз (бордюр)", "Труба PPR 20 мм": "Труба PPR 20 мм", "Кабель медь ВВГ 3×2,5": "Кабель мідь ВВГ 3×2,5", "Биде керамика (средний класс)": "Біде кераміка (середній клас)", "прайсы мастеров (Квадратум, MAESTRO, PLITOCHNIKI, Будівельник, 24 Канал), 2026; затирка, грунтовка, инсталляция, биде, поддон, радиатор и тёплый пол пока оценка Gemini. Расценки ориентировочные, уточняйте у мастера на месте": "прайси майстрів (Квадратум, MAESTRO, PLITOCHNIKI, Будівельник, 24 Канал), 2026; затирка, ґрунтування, інсталяція, біде, піддон, радіатор і тепла підлога поки оцінка Gemini. Розцінки орієнтовні, уточнюйте в майстра на місці", "шт": "шт", "м.п.": "м.п.", "кг": "кг", "т": "т", "м": "м", "л": "л", "мешок": "мішок"});
+Object.assign(DICT.en,{"Тройник канализационный 110/50 (45°)": "Sewer tee 110/50 (45°)", "Тройник канализационный 50/50 (45°)": "Sewer tee 50/50 (45°)", "Манжета резиновая 50/40 под сифон": "Rubber collar 50/40 for trap", "Хомут крепления канализации": "Sewer pipe clamp", "Гидроизоляция: мастика обмазочная (2 слоя)": "Waterproofing: coating membrane (2 coats)", "Гидроизоляционная лента 120 мм": "Waterproofing tape 120 mm", "Манжета гидроизоляционная на выводы труб/трап": "Waterproofing collar for pipe outlets/drain", "Вентилятор вытяжной (с обратным клапаном)": "Extractor fan (with check valve)", "Воздуховод Ø100 (до выхода)": "Duct Ø100 (to outlet)", "Бетонконтакт": "Concrete-contact primer", "Фриз (бордюр)": "Frieze (border tile)", "Труба PPR 20 мм": "PPR pipe 20 mm", "Кабель медь ВВГ 3×2,5": "Copper cable VVG 3×2.5", "Биде керамика (средний класс)": "Bidet, ceramic (mid-range)", "прайсы мастеров (Квадратум, MAESTRO, PLITOCHNIKI, Будівельник, 24 Канал), 2026; затирка, грунтовка, инсталляция, биде, поддон, радиатор и тёплый пол пока оценка Gemini. Расценки ориентировочные, уточняйте у мастера на месте": "tradesmen price lists (Kvadratum, MAESTRO, PLITOCHNIKI, Budivelnyk, 24 Kanal), 2026; grout, primer, in-wall frame, bidet, shower tray, radiator and heated-floor labour still a Gemini estimate. Rates are approximate, confirm with a tradesman on site", "шт": "pcs", "м.п.": "lin. m", "кг": "kg", "т": "t", "м": "m", "л": "L", "мешок": "bag", "мішок": "bag", "м²": "m²"});
+Object.assign(DICT.uk,{'м³/ч':'м³/год'});
+Object.assign(DICT.en,{'м³/ч':'m³/h'});
+Object.assign(DICT.en,{"контрольная линия +1 м по периметру": "reference line +1 m around perimeter", "Проверь диагонали, правило 2 м, отвес": "Check diagonals, 2 m straightedge, plumb line", "унитаз, Ø110, уклон 2 см/м": "toilet, Ø110, slope 2 cm/m", "раковина Ø50, уклон 3,5 см/м": "sink Ø50, slope 3.5 cm/m", "Вид сверху, трубы под полом. Поворот = два отвода по 45°.": "Top view, pipes under the floor. A turn = two 45° bends.", "1  Грунтовка": "1  Priming", "2  Набрызг 3–5 мм (если нужен)": "2  Splash coat 3–5 mm (if needed)", "3  Сетка (если нужна)": "3  Mesh (if needed)", "4  Маяки: шаг около 1,5 м, по отвесу": "4  Beacons: about 1.5 m apart, plumb", "5  Слой раствора до 20 мм за проход": "5  Mortar layer up to 20 mm per pass", "6  Правило 2 м, затирка тёркой": "6  2 m straightedge, float finish", "7  Увлажнять 2–3 суток": "7  Keep damp 2–3 days", "8  Сушить по техкарте": "8  Dry per datasheet", "1-й слой, потом 2-й крест-накрест": "1st coat, then 2nd crosswise", "Заход на стены: не менее 200 мм (пол)": "Up the walls: at least 200 mm (floor)", "Душ без поддона: до 2–2,2 м": "Tray-less shower: up to 2–2.2 m", "Ванна: не менее 500 мм выше борта": "Bath: at least 500 mm above the rim", "Жёлтое: лента 120 мм в углу": "Yellow: 120 mm tape in the corner", "Стена → штукатурка → грунт → гидро": "Wall → plaster → primer → waterproofing", "→ клей C2 (гребёнка 8–10 мм) → плитка": "→ C2 adhesive (8–10 mm notched trowel) → tile", "Швы 2–3 мм (крестики)": "Joints 2–3 mm (spacers)", "Большой формат: клей и на стену и на плитку": "Large format: adhesive on wall and on tile", "За день не больше 3–4 рядов": "No more than 3–4 rows a day", "Простукивай: пустот быть не должно": "Tap-check: no hollow spots"});
+Object.assign(DICT.uk,{'Кабель медь ВВГ 3×1,5':'Кабель мідь ВВГ 3×1,5'});
+Object.assign(DICT.en,{'Кабель медь ВВГ 3×1,5':'Copper cable VVG 3×1.5','Розетка влагозащищённая IP44':'Splash-proof socket IP44'});
+Object.assign(DICT.uk,{'Горячая':'Гаряча','Холодная':'Холодна','Бойлер':'Бойлер'});
+Object.assign(DICT.en,{'Горячая':'Hot','Холодная':'Cold','Бойлер':'Boiler'});
+Object.assign(DICT.uk,{'Дверь':'Двері','дверь':'двері','выбери стену и двигай ползунок':'обери стіну і рухай повзунок','Стена':'Стіна','Положение':'Положення','задняя':'задня','правая':'права','передняя':'передня','левая':'ліва','Задняя':'Задня'});
+Object.assign(DICT.en,{'Дверь':'Door','дверь':'door','выбери стену и двигай ползунок':'pick a wall and drag the slider','Стена':'Wall','Положение':'Position','задняя':'back','правая':'right','передняя':'front','левая':'left','Задняя':'Back'});
+Object.assign(DICT.uk,{'Ввод воды':'Ввід води','как стояк':'як стояк','Вода на кухню (через перегородку)':'Вода на кухню (через перегородку)','Кухня':'Кухня'});
+Object.assign(DICT.en,{'Ввод воды':'Water inlet','как стояк':'same as the riser','Вода на кухню (через перегородку)':'Water to the kitchen (through the partition)','Кухня':'Kitchen'});
+Object.assign(DICT.uk,{'Стиральная машина':'Пральна машина','стиральная машина':'пральна машина'});
+Object.assign(DICT.en,{'Стиральная машина':'Washing machine','стиральная машина':'washing machine'});
+Object.assign(DICT.uk,{'Подключение бойлера':'Підключення бойлера','оба патрубка снизу (обычно)':'обидва патрубки знизу (зазвичай)','горячая сверху (отдельные модели)':'гаряча зверху (окремі моделі)'});
+Object.assign(DICT.en,{'Подключение бойлера':'Boiler connection','оба патрубка снизу (обычно)':'both ports at the bottom (usual)','горячая сверху (отдельные модели)':'hot port on top (some models)'});
+Object.assign(DICT.uk,{'задняя стена':'задня стіна','правая стена':'права стіна','передняя стена':'передня стіна','левая стена':'ліва стіна','Положение ввода':'Положення вводу'});
+Object.assign(DICT.en,{'задняя стена':'back wall','правая стена':'right wall','передняя стена':'front wall','левая стена':'left wall','Положение ввода':'Inlet position'});
+Object.assign(DICT.uk,{'Канализация':'Каналізація','Тип':'Тип','частный дом (без стояка, выпуск на септик)':'приватний будинок (без стояка, випуск на септик)','квартира (со стояком)':'квартира (зі стояком)','Выпуск на септик: стена':'Випуск на септик: стіна','Стояк (только для квартиры), где':'Стояк (тільки для квартири), де','Холодная вода: ввод':'Холодна вода: ввід','Выход горячей воды после бойлера на кухню (через стенку)':'Вихід гарячої води після бойлера на кухню (через стінку)','и холодную на кухню':'і холодну на кухню','Выпуск Ø110 на септик':'Випуск Ø110 на септик'});
+Object.assign(DICT.en,{'Канализация':'Sewer','Тип':'Type','частный дом (без стояка, выпуск на септик)':'private house (no stack, outlet to septic tank)','квартира (со стояком)':'apartment (with a stack)','Выпуск на септик: стена':'Septic outlet: wall','Стояк (только для квартиры), где':'Stack (apartment only), where','Холодная вода: ввод':'Cold water: inlet','Выход горячей воды после бойлера на кухню (через стенку)':'Hot water outlet after the boiler to the kitchen (through the wall)','и холодную на кухню':'and cold water to the kitchen too','Выпуск Ø110 на септик':'Outlet Ø110 to septic tank'});
+Object.assign(DICT.uk,{'Точки: вода, розетки, свет':'Точки: вода, розетки, світло','Трубы и кабели идут в стене и под плиткой, наружу выходят только точки.':'Труби і кабелі йдуть у стіні та під плиткою, назовні виходять лише точки.','Водорозетка ХВ+ГВ':'Водорозетка ХВ+ГВ','Водорозетка холодная':'Водорозетка холодна','Водорозетка горячая':'Водорозетка гаряча','Розетка':'Розетка','Выключатель':'Вимикач','Светильник':'Світильник','Вентилятор вытяжной':'Вентилятор витяжний','Расставить по приборам':'Розставити за приладами','Очистить':'Очистити','высота, см':'висота, см','см':'см','Светильник влагозащищённый (IP44)':'Світильник вологозахисний (IP44)','Выключатель влагозащищённый (IP44)':'Вимикач вологозахисний (IP44)'});
+Object.assign(DICT.en,{'Точки: вода, розетки, свет':'Points: water, sockets, lights','Трубы и кабели идут в стене и под плиткой, наружу выходят только точки.':'Pipes and cables run inside the wall and under the tile; only the points come out.','Водорозетка ХВ+ГВ':'Water outlet cold+hot','Водорозетка холодная':'Water outlet cold','Водорозетка горячая':'Water outlet hot','Розетка':'Socket','Выключатель':'Switch','Светильник':'Light','Вентилятор вытяжной':'Extractor fan','Расставить по приборам':'Place by fixtures','Очистить':'Clear','высота, см':'height, cm','см':'cm','Светильник влагозащищённый (IP44)':'Splash-proof light (IP44)','Выключатель влагозащищённый (IP44)':'Splash-proof switch (IP44)'});
+Object.assign(DICT.uk,{'щит у двери, кабели в стене и над потолком (скрыто), наружу только розетки, выключатели и светильники. Номиналы типовые, проверь.':'щит біля дверей, кабелі в стіні та над стелею (приховано), назовні тільки розетки, вимикачі та світильники. Номінали типові, перевір.'});
+Object.assign(DICT.en,{'щит у двери, кабели в стене и над потолком (скрыто), наружу только розетки, выключатели и светильники. Номиналы типовые, проверь.':'panel by the door, cables inside the wall and above the ceiling (hidden); only sockets, switches and lights show. Ratings are typical, check them.'});
+Object.assign(DICT.uk,{'копировать':'копіювати'});
+Object.assign(DICT.en,{'копировать':'duplicate'});
+Object.assign(DICT.uk,{'Вода':'Вода','Плитка':'Плитка','Дальше':'Далі','План сверху':'План зверху','Обозначения':'Позначення','Х':'Х','Г':'Г','Р':'Р','В':'В','Св':'Св','Вент':'Вент','К110':'К110','К50':'К50','холодная вода (водорозетка)':'холодна вода (водорозетка)','горячая вода (водорозетка)':'гаряча вода (водорозетка)','канализация Ø110 (унитаз)':'каналізація Ø110 (унітаз)','канализация Ø50':'каналізація Ø50','цифра рядом: высота от пола, см':'цифра поруч: висота від підлоги, см','розетка IP44':'розетка IP44','выключатель':'вимикач','светильник':'світильник','вытяжной вентилятор':'витяжний вентилятор'});
+Object.assign(DICT.en,{'Комната':'Room','Вода':'Water','Электрика':'Electrics','Плитка':'Tile','Смета':'Estimate','Инструкция':'Guide','Дальше':'Next','План сверху':'Top view','Обозначения':'Legend','Х':'C','Г':'H','Р':'S','В':'SW','Св':'L','Вент':'F','К110':'D110','К50':'D50','холодная вода (водорозетка)':'cold water outlet','горячая вода (водорозетка)':'hot water outlet','канализация Ø110 (унитаз)':'sewer Ø110 (toilet)','канализация Ø50':'sewer Ø50','цифра рядом: высота от пола, см':'number: height above floor, cm','розетка IP44':'socket IP44','выключатель':'switch','светильник':'light','вытяжной вентилятор':'extractor fan'});
+Object.assign(DICT.uk,{'Поделиться':'Поділитися','Готовность сметы':'Готовність кошторису','Трубы':'Труби','Канализация':'Каналізація','Кабель':'Кабель','Смета заполнена на':'Кошторис заповнено на','цена найдена у позиций':'ціну знайдено у позицій','Ссылки':'Посилання','Заказчику: только 3D, вода, электрика (без цен)':'Замовнику: лише 3D, вода, електрика (без цін)','Мастеру: всё, со сметой и инструкцией':'Майстру: усе, зі кошторисом та інструкцією','Ссылки откроются у других, когда сайт будет выложен в интернет. Проект записан в самой ссылке.':'Посилання відкриються в інших, коли сайт буде викладено в інтернет. Проєкт записано в самому посиланні.','Закрыть':'Закрити','Копировать':'Копіювати','Скопировано':'Скопійовано','На телефоне удобно смотреть, ставить точки и смотреть смету. Для точной расстановки лучше компьютер.':'На телефоні зручно дивитися, ставити точки та дивитися кошторис. Для точного розставлення краще комп’ютер.'});
+Object.assign(DICT.en,{'Поделиться':'Share','Готовность сметы':'Estimate completeness','Трубы':'Pipes','Канализация':'Sewer','Кабель':'Cable','Смета заполнена на':'Estimate complete:','цена найдена у позиций':'items with a price','Ссылки':'Links','Заказчику: только 3D, вода, электрика (без цен)':'For the client: 3D, water, electrics only (no prices)','Мастеру: всё, со сметой и инструкцией':'For the builder: everything, with estimate and guide','Ссылки откроются у других, когда сайт будет выложен в интернет. Проект записан в самой ссылке.':'Links will open for others once the site is online. The project is stored in the link itself.','Закрыть':'Close','Копировать':'Copy','Скопировано':'Copied','На телефоне удобно смотреть, ставить точки и смотреть смету. Для точной расстановки лучше компьютер.':'On a phone it is handy to look around, place points and view the estimate. For precise placement use a computer.'});
+var LANG='uk';try{var _l=localStorage.getItem('lang');if(_l)LANG=_l}catch(e){}
+Object.assign(DICT.uk,{"Плитка стен": "Плитка стін", "пола": "підлоги", "Оранжевое: подрезка (цифра: размер в см). Стены показаны как смотришь изнутри комнаты.": "Помаранчеве: підрізка (цифра: розмір у см). Стіни показано так, як дивишся зсередини кімнати.", "Сантехническая схема (вид сверху, примерная)": "Сантехнічна схема (вигляд зверху, орієнтовна)", "Электрическая схема (вид сверху, примерная)": "Електрична схема (вигляд зверху, орієнтовна)", "унитаз": "унітаз", "хол. вода 15–25 см": "хол. вода 15–25 см", "раковина": "умивальник", "хол.+гор. ~55 см (подводка), смеситель ~85 см": "хол.+гар. ~55 см (підведення), змішувач ~85 см", "ванна": "ванна", "смеситель 60–80 см": "змішувач 60–80 см", "бойлер": "бойлер", "оба патрубка снизу: хол. вход и гор. выход (смотри паспорт модели)": "обидва патрубки знизу: хол. вхід і гар. вихід (дивись паспорт моделі)", "биде": "біде", "хол.+гор. ~50 см": "хол.+гар. ~50 см", "душ. кабина": "душ. кабіна", "смеситель 100–120 см": "змішувач 100–120 см", "Ø50 (трап/сифон)": "Ø50 (трап/сифон)", "душ без кабины": "душ без кабіни", "Ø50 (трап)": "Ø50 (трап)", "слив": "злив", "Точки подключения (типовые, проверь по своему опыту):": "Точки підключення (типові, перевір за своїм досвідом):", "━ холодная вода": "━ холодна вода", "━ горячая (от бойлера, если он есть, иначе от ввода воды)": "━ гаряча (від бойлера, якщо він є, інакше від вводу води)", "╍ канализация (унитаз Ø110, остальное Ø50)": "╍ каналізація (унітаз Ø110, решта Ø50)", "Черновик-ориентир: трубы показаны схематично (по прямым), высоты и диаметры": "Чернетка-орієнтир: труби показано схематично (по прямих), висоти й діаметри", "типовые, проверь по нормам и своему опыту до закупки материалов.": "типові, перевір за нормами та своїм досвідом до закупівлі матеріалів.", "Розетки и бойлер: через УЗО (30 мА), розетки влагозащищённые (IP44),": "Розетки та бойлер: через УЗО (30 мА), розетки вологозахищені (IP44),", "не ближе ~60 см к ванне/душу. Выключатель снаружи мокрой зоны.": "не ближче ~60 см до ванни/душу. Вимикач поза мокрою зоною.", "Черновик-ориентир, не проект: мощности и номиналы типовые, сверь с нормами": "Чернетка-орієнтир, не проєкт: потужності й номінали типові, звір з нормами", "твоей страны и проверь с электриком.": "твоєї країни та перевір з електриком.", "унитаз далеко от стояка": "унітаз далеко від стояка", "для Ø110 без вентиляции допустимо до 1–1,5 м, нужен воздушный клапан": "для Ø110 без вентиляції допустимо до 1–1,5 м, потрібен повітряний клапан", "до стояка, допустимо до 3–3,5 м": "до стояка, допустимо до 3–3,5 м", "Электрика (черновик)": "Електрика (чернетка)", "щит у двери, кабели в стене и над потолком (скрыто), наружу только розетки, выключатели и светильники. Номиналы типовые, проверь.": "щит біля дверей, кабелі в стіні та над стелею (приховано), назовні лише розетки, вимикачі та світильники. Номінали типові, перевір.", "Общая мощность": "Загальна потужність", "кВт": "кВт"});
+Object.assign(DICT.en,{"Плитка стен": "Wall tile", "пола": "floor", "Оранжевое: подрезка (цифра: размер в см). Стены показаны как смотришь изнутри комнаты.": "Orange: cut tiles (number: size in cm). Walls are shown as seen from inside the room.", "Сантехническая схема (вид сверху, примерная)": "Plumbing diagram (top view, approximate)", "Электрическая схема (вид сверху, примерная)": "Electrical diagram (top view, approximate)", "унитаз": "toilet", "хол. вода 15–25 см": "cold water 15–25 cm", "раковина": "sink", "хол.+гор. ~55 см (подводка), смеситель ~85 см": "cold+hot ~55 cm (supply), mixer ~85 cm", "ванна": "bathtub", "смеситель 60–80 см": "mixer 60–80 cm", "бойлер": "boiler", "оба патрубка снизу: хол. вход и гор. выход (смотри паспорт модели)": "both connections at the bottom: cold inlet and hot outlet (see the model data sheet)", "биде": "bidet", "хол.+гор. ~50 см": "cold+hot ~50 cm", "душ. кабина": "shower cabin", "смеситель 100–120 см": "mixer 100–120 cm", "Ø50 (трап/сифон)": "Ø50 (drain/trap)", "душ без кабины": "shower without cabin", "Ø50 (трап)": "Ø50 (drain)", "слив": "drain", "Точки подключения (типовые, проверь по своему опыту):": "Connection points (typical, check against your experience):", "━ холодная вода": "━ cold water", "━ горячая (от бойлера, если он есть, иначе от ввода воды)": "━ hot (from the boiler if there is one, otherwise from the water inlet)", "╍ канализация (унитаз Ø110, остальное Ø50)": "╍ sewer (toilet Ø110, the rest Ø50)", "Черновик-ориентир: трубы показаны схематично (по прямым), высоты и диаметры": "Draft guide: pipes are shown schematically (straight lines), heights and diameters", "типовые, проверь по нормам и своему опыту до закупки материалов.": "are typical; check against the standards and your experience before buying materials.", "Розетки и бойлер: через УЗО (30 мА), розетки влагозащищённые (IP44),": "Sockets and boiler: via an RCD (30 mA), waterproof sockets (IP44),", "не ближе ~60 см к ванне/душу. Выключатель снаружи мокрой зоны.": "no closer than ~60 cm to the bath/shower. Switch outside the wet zone.", "Черновик-ориентир, не проект: мощности и номиналы типовые, сверь с нормами": "Draft guide, not a design: powers and ratings are typical, check against the standards", "твоей страны и проверь с электриком.": "of your country and check with an electrician.", "унитаз далеко от стояка": "toilet is far from the riser", "для Ø110 без вентиляции допустимо до 1–1,5 м, нужен воздушный клапан": "for Ø110 without ventilation up to 1–1.5 m is allowed, an air admittance valve is needed", "до стояка, допустимо до 3–3,5 м": "to the riser, up to 3–3.5 m is allowed", "Электрика (черновик)": "Electrics (draft)", "щит у двери, кабели в стене и над потолком (скрыто), наружу только розетки, выключатели и светильники. Номиналы типовые, проверь.": "panel by the door, cables in the wall and above the ceiling (hidden), only sockets, switches and lights outside. Ratings are typical, check them.", "Общая мощность": "Total power", "кВт": "kW"});
+Object.assign(DICT.uk,{"Душевой поддон 90×90 (стекло отдельно)": "Душовий піддон 90×90 (скло окремо)", "Сифон для раковины/биде": "Сифон для умивальника/біде", "Сифон для ванны с переливом": "Сифон для ванни з переливом", "Стекло/перегородка душа (в цену поддона не входит)": "Скло/перегородка душу (у ціну піддона не входить)", "Силикон санитарный (2–3 тубы)": "Силікон санітарний (2–3 туби)", "Обратный клапан канализации (для дома с септиком)": "Зворотний клапан каналізації (для будинку з септиком)"});
+Object.assign(DICT.en,{"Душевой поддон 90×90 (стекло отдельно)": "Shower tray 90×90 (glass sold separately)", "Сифон для раковины/биде": "Sink/bidet trap", "Сифон для ванны с переливом": "Bath trap with overflow", "Стекло/перегородка душа (в цену поддона не входит)": "Shower glass/screen (not included in the tray price)", "Силикон санитарный (2–3 тубы)": "Sanitary silicone (2–3 tubes)", "Обратный клапан канализации (для дома с септиком)": "Sewer check valve (for a house with a septic tank)"});
+function T(s){var t=DICT[LANG];return (t&&t[s])||s}
+var TR=T;
+var _tn=[];
+function applyStatic(){
+ var root=document.getElementById('side');if(!root)return;
+ if(!_tn.length){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);var n;while(n=w.nextNode()){if(n.nodeValue.trim()&&!/^\s*$/.test(n.nodeValue)&&n.parentNode.tagName!=='SCRIPT')_tn.push({n:n,ru:n.nodeValue})}}
+ _tn.forEach(function(o){var m=o.ru.match(/^(\s*)([\s\S]*?)(\s*)$/);o.n.nodeValue=m[1]+T(m[2])+m[3]});
+ document.title=LANG==='uk'?'3D-модель кімнати з плиткою':LANG==='en'?'3D tile room model':'3D-модель комнаты с плиткой';
+ document.documentElement.lang=LANG}
+
+function g_(id){return document.getElementById(id)}
+function doorInfo(L,W){var wl=(g_('dr_w')||{}).value||'back',pp=+((g_('dr_p')||{}).value);if(isNaN(pp))pp=0.91;
+ var wd=(wl==='back'||wl==='front')?L:W,u=0.4+pp*Math.max(0,wd-0.8),cx,cz,nx=0,nz=0,rot=0,tx=0,tz=0;
+ if(wl==='back'){cx=-L/2+u;cz=-W/2;nz=-1;rot=0;tx=cx>0?-1:1}
+ else if(wl==='front'){cx=L/2-u;cz=W/2;nz=1;rot=Math.PI;tx=cx>0?-1:1}
+ else if(wl==='left'){cx=-L/2;cz=W/2-u;nx=-1;rot=Math.PI/2;tz=cz>0?-1:1}
+ else{cx=L/2;cz=-W/2+u;nx=1;rot=-Math.PI/2;tz=cz>0?-1:1}
+ return {wl:wl,cx:cx,cz:cz,nx:nx,nz:nz,rot:rot,tx:tx,tz:tz,sw:[cx+tx*0.55-nx*0.05,cz+tz*0.55-nz*0.05]}}
+function fr(x){return x-Math.floor(x)}
+function hmode(anchorEnd){return HM==='sym'?'sym':HM==='L'?'start':HM==='R'?'end':(anchorEnd?'end':'start')}
+function vmode(){return VM==='bottom'?'end':VM==='top'?'start':'sym'}
+function fymode(){return HM==='sym'?'sym':HM==='L'?'start':'end'}
+function off(rep,m){return m==='sym'?0.5-fr(rep/2):m==='end'?-fr(rep):0}
+function tex(tl,tw,mw,mh,col,mx,my){
+ var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d');
+ x.fillStyle=col;x.fillRect(0,0,128,128);x.strokeStyle='#8d8678';x.lineWidth=5;x.strokeRect(0,0,128,128);
+ var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;var rx_=mw*100/tl,ry_=mh*100/tw;t.repeat.set(rx_,ry_);t.offset.set(off(rx_,mx),off(ry_,my));t.anisotropy=4;return t}
+function P(){return {L:+g_('l').value||2.46,W:+g_('w').value||1.9,H:+g_('h').value||2.4,tl:+g_('tl').value||30,tw:+g_('tw').value||60,f1:+g_('fl1').value||60,f2:+g_('fl2').value||60}}
+function FR(){var p=P(),on=g_('fr_on').checked;if(!on)return {on:false};
+ var v=+g_('fr_val').value||0,fh=(+g_('fr_h').value||8)/100,fl=+g_('fr_l').value||30;
+ var y1=g_('fr_mode').value==='rows'?v*p.tw/100:v/100;y1=Math.max(0.1,Math.min(y1,p.H-fh-0.05));
+ return {on:true,y1:y1,fh:fh,fl:fl}}
+function saveState(){try{var o={};document.querySelectorAll('#side input[id],#side select[id]').forEach(function(e){if(e.id==='lang')return;o[e.id]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('room3d_state_v1',JSON.stringify(o))}catch(e){}}
+function restoreState(){try{var o=JSON.parse(localStorage.getItem('room3d_state_v1')||'null');if(!o)return;Object.keys(o).forEach(function(k){var e=document.getElementById(k);if(!e||k==='lang')return;if(e.type==='checkbox')e.checked=!!o[k];else e.value=o[k]})}catch(e){}}
+function build(){saveState();
+ while(grp.children.length)grp.remove(grp.children[0]);
+ HM=g_('hm').value;VM=g_('vm').value;
+ var p=P(),L=p.L,W=p.W,H=p.H,tl=p.tl,tw=p.tw,f1=p.f1,f2=p.f2;
+ var fl=new THREE.Mesh(new THREE.PlaneGeometry(L,W),LAYER==='tile'?new THREE.MeshLambertMaterial({map:tex(f1,f2,L,W,'#cfc7b8',hmode(true),fymode())}):new THREE.MeshLambertMaterial({color:0xd8d2c4,transparent:LAYER==='plumb',opacity:LAYER==='plumb'?0.35:1,depthWrite:LAYER!=='plumb'}));
+ fl.rotation.x=-Math.PI/2;grp.add(fl);
+ function wall(id,wd,x,z,ry,col,anchorEnd){
+  var st=g_('ws_'+id).value;if(st==='hide')return;var glass=st==='glass'||(LAYER!=='tile'&&st==='show');
+  function zone(yb,hh,tW,tH,colr,my){var m=new THREE.Mesh(new THREE.PlaneGeometry(wd,hh),new THREE.MeshLambertMaterial({map:LAYER==='tile'?tex(tW,tH,wd,hh,colr,hmode(anchorEnd),my):null,color:LAYER==='tile'?0xffffff:0xece8df,side:THREE.FrontSide,transparent:glass,opacity:glass?0.3:1,depthWrite:!glass}));
+   m.position.set(x,yb+hh/2,z);m.rotation.y=ry;grp.add(m)}
+  var fr=FR();
+  if(fr.on){zone(0,fr.y1,tl,tw,col,vmode());zone(fr.y1,fr.fh,fr.fl,fr.fh*100,'#d9a85b','start');zone(fr.y1+fr.fh,H-fr.y1-fr.fh,tl,tw,col,VM==='sym'?'sym':'start')}
+  else zone(0,H,tl,tw,col,vmode());
+ }
+ wall('back',L,0,-W/2,0,'#e9e4da',true);
+ wall('left',W,-L/2,0,Math.PI/2,'#dfe8e6',true);
+ wall('right',W,L/2,0,-Math.PI/2,'#dfe8e6',false);
+ wall('front',L,0,W/2,Math.PI,'#e9e4da',false);
+ var dpo=doorInfo(L,W);if((g_('ws_'+dpo.wl)||{value:'show'}).value!=='hide'){var d=new THREE.Mesh(new THREE.PlaneGeometry(0.8,2),new THREE.MeshLambertMaterial({color:0x8a5a2b,side:THREE.DoubleSide}));  d.position.set(dpo.cx-dpo.nx*0.01,1,dpo.cz-dpo.nz*0.01);d.rotation.y=dpo.rot;grp.add(d)}
+ var fa=L*W,wa=2*(L+W)*H-1.6,frT='',fr0=FR();
+ if(fr0.on){var frLen=2*(L+W)-(fr0.y1<2?0.8:0);wa-=frLen*fr0.fh;frT='<br>'+T('Фриз')+': <b>'+Math.ceil(frLen*100/fr0.fl*1.05)+' '+T('шт.')+'</b> ('+frLen.toFixed(1)+' '+T('м')+', '+T('шт.')+' '+fr0.fl+' '+T('см')+', '+T('на высоте')+' '+Math.round(fr0.y1*100)+' '+T('см')+')'}
+ g_('info').innerHTML=T('Пол')+' '+fa.toFixed(1)+' '+T('м²')+': <b>'+Math.ceil(fa*1.1/(f1*f2/10000))+' '+T('шт.')+'</b><br>'+T('Стены')+' '+wa.toFixed(1)+' '+T('м²')+': <b>'+Math.ceil(wa*1.1/(tl*tw/10000))+' '+T('шт.')+'</b>'+frT+'<br><small>('+T('запас 10%, фриз 5%')+')</small>';
+ fixtures(L,W,H);
+ layerExtras(L,W,H);
+ R3.size=Math.max(L,W,H);
+ try{updLive()}catch(e){}
+ if(VIEW!=='3d')drawView()}
+var FX=[{n:'Унитаз',w:.4,d:.7,h:.4,y:0,c:0xffffff,wl:'back',p:.1},{n:'Раковина',w:.5,d:.4,h:.85,y:0,c:0xeeeeee,wl:'back',p:.5},{n:'Ванна',w:1.7,d:.7,h:.55,y:0,c:0xdddddd,wl:'left',p:0},{n:'Зеркало',w:.6,d:.03,h:.8,y:1.2,c:0x99bbdd,wl:'back',p:.5},{n:'Полотенцесушитель',w:.5,d:.05,h:.8,y:1.0,c:0xb0b0b0,wl:'right',p:.8},{n:'Электробойлер',w:.45,d:.45,h:.85,y:1.4,c:0xffffff,wl:'right',p:.1},{n:'Биде',w:.36,d:.58,h:.4,y:0,c:0xffffff,wl:'back',p:.3},{n:'Душевая кабина',w:.9,d:.9,h:2.0,y:0,c:0xffffff,wl:'left',p:1},{n:'Душ без кабины (поддон+стекло)',w:.9,d:.9,h:2.0,y:0,c:0xffffff,wl:'right',p:.6},{n:'Стиральная машина',w:.6,d:.55,h:.85,y:0,c:0xffffff,wl:'front',p:.5}];
+var fxon={};
+function FXbuild(){var b=g_('fx'),h='<h3>'+T('Сантехника')+'</h3><small>'+T('галочка, стена, ползунок вправо-влево')+'</small><br>';
+ FX.forEach(function(f,i){h+='<div class="fxrow"><label style="display:inline"><input type="checkbox" id="fc'+i+'"> '+T(f.n)+'</label> <select id="fw'+i+'"><option value="back"'+(f.wl=='back'?' selected':'')+'>'+T('задняя')+'</option><option value="left"'+(f.wl=='left'?' selected':'')+'>'+T('левая')+'</option><option value="right"'+(f.wl=='right'?' selected':'')+'>'+T('правая')+'</option><option value="front"'+(f.wl=='front'?' selected':'')+'>'+T('передняя')+'</option></select> <input id="fp'+i+'" type="range" min="0" max="1" step="0.01" value="'+f.p+'" style="width:100px"></div>';if(i===0)h+='<div class="fxrow" style="margin-left:22px"><small>'+T('Тип унитаза')+':</small> <select id="tt"><option value="simple">'+T('простой')+'</option><option value="inst">'+T('с инсталляцией')+'</option></select></div>'});
+ b.innerHTML=h}
+FXbuild();function bindFx(){document.querySelectorAll('#fx input,#fx select').forEach(function(i){i.oninput=i.onchange=build})}
+function FXrebuild(){var tt0=(g_('tt')||{}).value;var st=FX.map(function(f,i){return {c:g_('fc'+i).checked,w:g_('fw'+i).value,p:g_('fp'+i).value}});FXbuild();if(tt0&&g_('tt'))g_('tt').value=tt0;st.forEach(function(x,i){g_('fc'+i).checked=x.c;g_('fw'+i).value=x.w;g_('fp'+i).value=x.p});bindFx()}
+var FXPOS=[];var BOIL={30:[.38,.55],50:[.42,.7],80:[.45,.85],100:[.48,1.0],150:[.5,1.3]};
+function fixtures(L,W,H){
+ FXPOS=[];
+ FX.forEach(function(f,i){
+  if(!document.getElementById('fc'+i).checked)return;
+  var wl=document.getElementById('fw'+i).value,p=+document.getElementById('fp'+i).value;
+  var hh=f.h,yy=f.y,fww=f.w;if(i===5){var B=BOIL[g_('bo_l').value]||BOIL[80];fww=B[0];hh=B[1];yy=Math.max(0,(+g_('bo_h').value||140)/100)}
+  var wd=(wl==='back'||wl==='front')?L:W,fw=Math.min(fww,wd),u=p*(wd-fw)+fw/2,bx,bz;
+  if(wl==='back'){bx=-L/2+u;bz=-W/2+f.d/2}
+  else if(wl==='front'){bx=L/2-u;bz=W/2-f.d/2}
+  else if(wl==='left'){bx=-L/2+f.d/2;bz=W/2-u}
+  else{bx=L/2-f.d/2;bz=-W/2+u}
+  FXPOS.push({i:i,inst:(i===0&&(g_('tt')||{}).value==='inst'),n:f.n,bx:bx,bz:bz,wl:wl,fw:fw,d:f.d,fh:hh,y0:yy});
+  var g=model(i,fw,f.d,hh,yy);
+  if(i===0&&(g_('tt')||{}).value==='inst'){bx_(g,.5,1.1,.15,0,.55,-f.d/2+.075,0xb0b0b0);bx_(g,.2,.12,.012,0,.95,-f.d/2+.156,0xf2f2f2)}
+  g.position.set(bx,0,bz);g.rotation.y=wl==='back'?0:wl==='front'?Math.PI:wl==='left'?Math.PI/2:-Math.PI/2;grp.add(g)})}
+function mat(c){return new THREE.MeshLambertMaterial({color:c})}
+function bx_(g,w,h,d,x,y,z,c){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);g.add(m);return m}
+function cy_(g,r,h,x,y,z,c,sz){var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),mat(c));m.position.set(x,y,z);m.scale.z=sz||1;g.add(m);return m}
+function gl_(g,w,h,d,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:0xaad0ee,transparent:true,opacity:0.25,depthWrite:false}));m.position.set(x,y,z);g.add(m);return m}
+function model(i,w,d,h,y0){
+ var g=new THREE.Group();
+ if(i===0){ // унитаз: бачок сзади, чаша овальная
+  bx_(g,w,.4,.2,0,.6,-d/2+.1,0xffffff);
+  cy_(g,w/2,.4,0,.2,.1,0xffffff,(d-.2)/w);
+  cy_(g,w/2-.02,.03,0,.42,.1,0xf2f2f2,(d-.2)/w);
+ }else if(i===1){ // раковина на ножке
+  cy_(g,.07,.7,0,.35,-d/2+.15,0xeeeeee,1);
+  cy_(g,w/2,.14,0,.78,0,0xffffff,d/w);
+  cy_(g,w/2-.05,.02,0,.86,0,0xcfd8de,(d-.1)/(w-.1));
+  cy_(g,.015,.12,0,.92,-d/2+.08,0xaaaaaa,1);
+ }else if(i===2){ // ванна
+  bx_(g,w,.55,d,0,.275,0,0xffffff);
+  bx_(g,w-.12,.02,d-.12,0,.56,0,0xbcd0e0);
+  bx_(g,w+.02,.03,d+.02,0,.55,0,0xf4f4f4).scale.y=1;
+ }else if(i===3){ // зеркало с рамкой
+  bx_(g,w,h,.03,0,y0+h/2,0,0x5a4a3a);
+  bx_(g,w-.06,h-.06,.035,0,y0+h/2,0,0xaad0ee);
+ }else if(i===5){ // электробойлер: вертикальный бак
+  cy_(g,w/2,h,0,y0+h/2,0,0xf5f5f5,1);cy_(g,w/2+.005,.04,0,y0+h,0,0xcccccc,1);cy_(g,w/2+.005,.04,0,y0,0,0xcccccc,1);
+  cy_(g,.015,.2,-.08,y0-.1,0,0x999999,1);cy_(g,.015,.2,.08,y0-.1,0,0x999999,1);
+ }else if(i===6){ // биде: чаша без бачка + кран
+  cy_(g,w/2,.4,0,.2,.05,0xffffff,(d-.1)/w);cy_(g,w/2-.02,.03,0,.42,.05,0xf2f2f2,(d-.1)/w);
+  cy_(g,.015,.12,0,.5,-d/2+.08,0xaaaaaa,1);
+ }else if(i===7||i===8){ // душ: поддон, стекло, лейка
+  var cab=i===7;
+  bx_(g,w,cab?.12:.04,d,0,cab?.06:.02,0,0xf4f4f4);
+  gl_(g,.02,h,d,w/2,h/2,0);gl_(g,cab?w:.02,cab?h:0.01,.02,0,h/2,d/2);
+  if(cab){gl_(g,w,.02,d,0,h,0);bx_(g,.03,h,.03,w/2,h/2,d/2,0xc0c0c0);bx_(g,.03,h,.03,-w/2,h/2,d/2,0xc0c0c0)}
+  cy_(g,.1,.02,0,h-.15,-d/2+.15,0xcccccc,1);cy_(g,.012,.9,0,h-.6,-d/2+.03,0xbbbbbb,1);
+ }else if(i===9){ // стиральная машина: корпус, люк, панель
+  bx_(g,w,h,d,0,h/2,0,0xf4f4f4);var dc=cy_(g,.2,.02,0,.42,d/2+.005,0xb8c7d0,1);dc.rotation.x=Math.PI/2;var dc2=cy_(g,.15,.025,0,.42,d/2+.008,0x6f8fa3,1);dc2.rotation.x=Math.PI/2;bx_(g,w-.1,.08,.02,0,h-.07,d/2+.005,0xdddddd);
+ }else{ // полотенцесушитель (лесенка)
+  bx_(g,.025,h,.04,-w/2+.02,y0+h/2,0,0xc0c0c0);bx_(g,.025,h,.04,w/2-.02,y0+h/2,0,0xc0c0c0);
+  for(var k=0;k<5;k++){var c=cy_(g,.012,w-.04,0,y0+.08+k*(h-.16)/4,.03,0xd0d0d0,1);c.rotation.z=Math.PI/2}
+ }
+ return g}
+
+// ---------- развёртка стен для печати ----------
+function cellsOf(len,tileCm,mode){ // границы плиток вдоль отрезка длиной len (м), в метрах
+ var step=tileCm/100,rep=len/step,o=off(rep,mode),pts=[0],k=Math.ceil(o+1e-9);
+ for(;;k++){var u=(k-o)*step;if(u<=1e-6)continue;if(u>=len-1e-6)break;pts.push(u)}
+ pts.push(len);return pts}
+function drawPanel(ctx,x0,y0,len,hgt,tH,tV,mx,my,sc,title,col){
+ var xs=cellsOf(len,tH,mx),ys=cellsOf(hgt,tV,my),sH=tH/100,sV=tV/100,e=1e-3;
+ for(var i=0;i<xs.length-1;i++)for(var j=0;j<ys.length-1;j++){
+  var wi=xs[i+1]-xs[i],hj=ys[j+1]-ys[j],cut=(wi<sH-e)||(hj<sV-e);
+  var px=x0+xs[i]*sc,py=y0+(hgt-ys[j+1])*sc,pw=wi*sc,ph=hj*sc;
+  ctx.fillStyle=cut?'#f6c98d':(col||'#f4efe4');ctx.fillRect(px,py,pw,ph);
+  ctx.strokeStyle='#8d8678';ctx.lineWidth=1;ctx.strokeRect(px,py,pw,ph);
+  ctx.fillStyle='#7a4a00';ctx.font='11px Arial';
+  if(wi<sH-e&&j===0&&pw>22)ctx.fillText(Math.round(wi*100),px+3,py+ph-4);
+  if(hj<sV-e&&i===0&&ph>14)ctx.fillText(Math.round(hj*100),px+3,py+12);
+ }
+ ctx.strokeStyle='#1f1d1a';ctx.lineWidth=2;ctx.strokeRect(x0,y0,len*sc,hgt*sc);
+ if(title){ctx.fillStyle='#1f1d1a';ctx.font='bold 14px Arial';ctx.fillText(title+' '+len.toFixed(2)+' м',x0,y0-6)}}
+function drawDev(){
+ var p=P(),L=p.L,W=p.W,H=p.H,cvs=g_('dev'),gap=0.25,top=30;
+ var total=2*L+2*W+3*gap,Wpx=1700,sc=(Wpx-20)/total;
+ cvs.width=Wpx;cvs.height=Math.ceil(top+H*sc+60+W*sc+40);
+ var ctx=cvs.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cvs.width,cvs.height);
+ var x=10,y=top,vm=vmode();
+ var dwl=doorInfo(L,W).wl,walls=[[T('Задняя')+(dwl==='back'?' ('+T('дверь')+')':''),L,true],[T('Правая')+(dwl==='right'?' ('+T('дверь')+')':''),W,false],[T('Передняя')+(dwl==='front'?' ('+T('дверь')+')':''),L,false],[T('Левая')+(dwl==='left'?' ('+T('дверь')+')':''),W,true]];
+ walls.forEach(function(w,i){
+  var fr=FR();
+  if(fr.on){var hu=H-fr.y1-fr.fh;
+   drawPanel(ctx,x,y,w[1],hu,p.tl,p.tw,hmode(w[2]),VM==='sym'?'sym':'start',sc,w[0]);
+   drawPanel(ctx,x,y+hu*sc,w[1],fr.fh,fr.fl,fr.fh*100,hmode(w[2]),'start',sc,'','#d9a85b');
+   drawPanel(ctx,x,y+(hu+fr.fh)*sc,w[1],fr.y1,p.tl,p.tw,hmode(w[2]),vm,sc,'')}
+  else drawPanel(ctx,x,y,w[1],H,p.tl,p.tw,hmode(w[2]),vm,sc,w[0]);
+  if(i===0){ctx.fillStyle='rgba(138,90,43,0.55)';ctx.fillRect(x+(L-1.0)*sc,y+(H-2)*sc,0.8*sc,2*sc)}
+  x+=w[1]*sc+gap*sc});
+ var fy=y+H*sc+50;
+ drawPanel(ctx,10,fy,L,W,p.f1,p.f2,hmode(true),fymode(),sc,'Пол (сверху; сзади вверху)');
+ ctx.fillStyle='#1f1d1a';ctx.font='13px Arial';
+ ctx.fillText(TR('Плитка стен')+' '+p.tl+'×'+p.tw+' '+TR('см')+', '+TR('пола')+' '+p.f1+'×'+p.f2+' '+TR('см')+'. '+TR('Оранжевое: подрезка (цифра: размер в см). Стены показаны как смотришь изнутри комнаты.'),10+L*sc+30,fy+20);
+ ctx.fillText(g_('info').textContent,10+L*sc+30,fy+44)}
+
+// ---------- схемы: сантехника и электрика (черновик-ориентир) ----------
+function fpOf(i){for(var k=0;k<FXPOS.length;k++)if(FXPOS[k].i===i)return FXPOS[k];return null}
+function plLabel(c,x,y,txt,col){c.font='bold 12px Arial';var w=c.measureText(txt).width+6;c.fillStyle='#fff';c.fillRect(x,y-11,w,15);c.strokeStyle=col;c.lineWidth=1;c.strokeRect(x,y-11,w,15);c.fillStyle=col;c.fillText(txt,x+3,y)}
+function drawLegend(c,x,y,items,note){c.fillStyle='#1f1d1a';c.font='bold 15px Arial';c.fillText(T('Обозначения')+':',x,y);y+=24;
+ items.forEach(function(it){if(!it[2])return;c.font='bold 13px Arial';c.fillStyle=it[3]||'#333';c.fillText(T(it[0]),x,y);c.font='13px Arial';c.fillStyle='#333';c.fillText('— '+T(it[1])+': '+it[2]+' '+T('шт'),x+56,y);y+=21});
+ if(note){c.font='13px Arial';c.fillStyle='#555';c.fillText(T(note),x,y);y+=21}return y}
+function planSetup(cvs,L,W){var sc=Math.min(880/L,430/W,260),mx=50,my=100;cvs.width=1000;cvs.height=my+W*sc+60+580;
+ var ctx=cvs.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cvs.width,cvs.height);
+ var pt=function(x,z){return [mx+(x+L/2)*sc,my+(z+W/2)*sc]};return {ctx:ctx,sc:sc,pt:pt,mx:mx,my:my,ty:my+W*sc+70}}
+function planRoom(S,L,W,title){var c=S.ctx,sc=S.sc;
+ c.fillStyle='#1f1d1a';c.font='bold 18px Arial';c.fillText(title,S.mx,40);
+ c.fillStyle='#faf6ee';c.fillRect(S.mx,S.my,L*sc,W*sc);c.strokeStyle='#1f1d1a';c.lineWidth=4;c.strokeRect(S.mx,S.my,L*sc,W*sc);
+ var dq=doorInfo(L,W),hz=(dq.wl==='back'||dq.wl==='front'),d0=S.pt(dq.cx-(hz?0.4:0),dq.cz-(hz?0:0.4)),d1=S.pt(dq.cx+(hz?0.4:0),dq.cz+(hz?0:0.4));c.fillStyle='#fff';if(hz)c.fillRect(d0[0],d0[1]-3,d1[0]-d0[0],7);else c.fillRect(d0[0]-3,d0[1],7,d1[1]-d0[1]);c.fillStyle='#8a5a2b';c.font='12px Arial';c.fillText('дверь',d0[0]+4,d0[1]-8);
+ FXPOS.forEach(function(f){var w=(f.wl==='back'||f.wl==='front')?f.fw:f.d,h=(f.wl==='back'||f.wl==='front')?f.d:f.fw,p=S.pt(f.bx-w/2,f.bz-h/2);
+  c.fillStyle='#e8eef2';c.fillRect(p[0],p[1],w*sc,h*sc);c.strokeStyle='#667';c.lineWidth=1.5;c.strokeRect(p[0],p[1],w*sc,h*sc);
+  c.fillStyle='#333';c.font='11px Arial';c.fillText(f.n.split(' ')[0],p[0]+2,p[1]+13)})}
+function pipe(S,pts,col,wid,dash){var c=S.ctx;c.strokeStyle=col;c.lineWidth=wid;c.setLineDash(dash||[]);c.beginPath();
+ pts.forEach(function(q,k){var a=S.pt(q[0],q[1]);if(k===0)c.moveTo(a[0],a[1]);else c.lineTo(a[0],a[1])});c.stroke();c.setLineDash([])}
+function Lp(a,b){return [a,[b[0],a[1]],b]}
+function waterPt(L,W){var v=g_('wi').value;if(v==='same')return riserPt(L,W);var m=0.15;
+ if(v.length>2){var q=+g_('wi_p').value;if(isNaN(q))q=0.5;var lx=Math.max(-L/2+m,Math.min(L/2-m,-L/2+q*L)),lz=Math.max(-W/2+m,Math.min(W/2-m,-W/2+q*W));
+  return v==='back'?[lx,-W/2+m]:v==='front'?[L/2-(lx+L/2),W/2-m]:v==='left'?[-L/2+m,W/2-(lz+W/2)]:[L/2-m,lz]}
+ return [v[1]==='l'?-L/2+m:L/2-m,v[0]==='b'?-W/2+m:W/2-m]}
+function waterWall(){var v=g_('wi').value;if(v==='same')v=g_('rs').value;return v.length>2?v:(v[0]==='b'?'back':'front')}
+function kitchenPt(L,W){if(!g_('kt_on').checked)return null;var wl=g_('kt_w').value,q=+g_('kt_p').value;if(isNaN(q))q=0.5;
+ return wl==='back'?{wl:wl,bx:-L/2+q*L,bz:-W/2}:wl==='front'?{wl:wl,bx:L/2-q*L,bz:W/2}:wl==='left'?{wl:wl,bx:-L/2,bz:W/2-q*W}:{wl:wl,bx:L/2,bz:-W/2+q*W}}
+var PTS=[];
+var PT_T={wp:['Водорозетка ХВ+ГВ',55],wc:['Водорозетка холодная',60],wh:['Водорозетка горячая',55],sock:['Розетка',110],sw:['Выключатель',90],lamp:['Светильник',0],fan:['Вентилятор вытяжной',0]};
+function ptsLoad(){try{var a=JSON.parse(g_('pts_json').value||'[]');PTS=Array.isArray(a)?a:[]}catch(e){PTS=[]}}
+function ptsCommit(){g_('pts_json').value=JSON.stringify(PTS);build()}
+function ptsHas(ts){return PTS.some(function(q){return ts.indexOf(q.t)>=0})}
+function ptsPos(L,W,H,q){if(q.wl==='ceil')return {x:-L/2+q.p*L,z:-W/2+(q.q===undefined?0.5:q.q)*W,y:H-0.03,nx:0,nz:0,tx:1,tz:0,wl:'ceil'};
+ var pp=q.p,y=(q.h||0)/100;
+ if(q.wl==='back')return {x:-L/2+pp*L,z:-W/2,y:y,nx:0,nz:1,tx:1,tz:0,wl:'back'};
+ if(q.wl==='front')return {x:L/2-pp*L,z:W/2,y:y,nx:0,nz:-1,tx:-1,tz:0,wl:'front'};
+ if(q.wl==='left')return {x:-L/2,z:W/2-pp*W,y:y,nx:1,nz:0,tx:0,tz:-1,wl:'left'};
+ return {x:L/2,z:-W/2+pp*W,y:y,nx:-1,nz:0,tx:0,tz:1,wl:'right'}}
+function ptsDraw3D(L,W,H,only){PTS.forEach(function(q){if(only&&only.indexOf(q.t)<0)return;var ps=ptsPos(L,W,H,q),inw=0.012;
+ function disc(dx,col){var m=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.012,16),mat(col));m.position.set(ps.x+ps.tx*dx+ps.nx*inw,ps.y,ps.z+ps.tz*dx+ps.nz*inw);if(ps.nz)m.rotation.x=Math.PI/2;else m.rotation.z=Math.PI/2;grp.add(m)}
+ function box(w,h,col){var m=new THREE.Mesh(new THREE.BoxGeometry(ps.nz?w:0.02,h,ps.nz?0.02:w),mat(col));m.position.set(ps.x+ps.nx*0.012,ps.y,ps.z+ps.nz*0.012);grp.add(m)}
+ if(q.t==='wp'){disc(0.075,0x1f6fd0);disc(-0.075,0xd03030)}else if(q.t==='wc')disc(0,0x1f6fd0);else if(q.t==='wh')disc(0,0xd03030);
+ else if(q.t==='sock')box(0.08,0.08,0xe07a00);else if(q.t==='sw')box(0.07,0.07,0xd6a800);
+ else if(q.t==='lamp')dot3(ps.x,ps.y,ps.z,0.07,0xf2d12a);else if(q.t==='fan')dot3(ps.x,ps.y,ps.z,0.08,0x8a8a8a)})}
+function elecCable(L,W,H,dp,q,col){var off=-0.03,yc=H-0.06;
+ function nw(x,z){var d={back:Math.abs(z+W/2),front:Math.abs(z-W/2),left:Math.abs(x+L/2),right:Math.abs(x-L/2)},b='back';for(var k in d)if(d[k]<d[b])b=k;return b}
+ var qw=nw(q[0],q[2]),ceil=q[1]>H-0.25,rt=plRoute(L,W,off,[dp.cx,dp.cz],dp.wl,[q[0],q[2]],qw),pts=[[rt[0][0],1.5,rt[0][1]]];
+ rt.forEach(function(c){pts.push([c[0],yc,c[1]])});
+ if(ceil){pts.push([q[0],H+0.02,q[2]]);pts.push([q[0],q[1],q[2]])}else{var e=rt[rt.length-1];pts.push([e[0],q[1],e[1]])}
+ tube(pts,0.004,col)}
+function elecPts(L,W,H){var dq=doorInfo(L,W),sink=fpOf(1),mir=fpOf(3),r={lights:[],sws:[],socks:[],lightP:0.13};
+ if(ptsHas(['sock','sw','lamp','fan'])){var lamps=0,fans=0;
+  PTS.forEach(function(q){var ps=ptsPos(L,W,H,q);
+   if(q.t==='lamp'){r.lights.push({x:ps.x,y:ps.y,z:ps.z,k:'lamp'});lamps++}
+   else if(q.t==='fan'){r.lights.push({x:ps.x,y:H-0.2,z:ps.z,k:'fan'});fans++}
+   else if(q.t==='sw')r.sws.push({x:ps.x+ps.nx*0.04,y:ps.y,z:ps.z+ps.nz*0.04,k:'sw'});
+   else if(q.t==='sock')r.socks.push({x:ps.x+ps.nx*0.04,y:ps.y,z:ps.z+ps.nz*0.04,k:'sock'})});
+  r.lightP=lamps*0.02+fans*0.03;return r}
+ var sock=sink?[sink.bx+0.35,sink.bz]:mir?[mir.bx+0.35,mir.bz]:[-L/2+0.3,-W/2+0.05];
+ r.lights.push({x:0,y:H-0.03,z:0,k:'lamp'});r.lights.push({x:0,y:H-0.2,z:-W/2+0.2,k:'fan'});
+ r.sws.push({x:dq.sw[0],y:0.9,z:dq.sw[1],k:'sw'});r.socks.push({x:sock[0],y:1.1,z:sock[1],k:'sock'});return r}
+function ptsAuto(){var pp=P(),L=pp.L,W=pp.W,H=pp.H,out=[],dq=doorInfo(L,W);
+ function par(wl,x,z){var v=wl==='back'?(x+L/2)/L:wl==='front'?(L/2-x)/L:wl==='left'?(W/2-z)/W:(z+W/2)/W;return +Math.max(0,Math.min(1,v)).toFixed(2)}
+ FXPOS.forEach(function(f){var a=par(f.wl,f.bx,f.bz);
+  if(f.i===0)out.push({t:'wc',wl:f.wl,p:a,h:20});
+  else if(f.i===1)out.push({t:'wp',wl:f.wl,p:a,h:55});
+  else if(f.i===2)out.push({t:'wp',wl:f.wl,p:a,h:80});
+  else if(f.i===6)out.push({t:'wp',wl:f.wl,p:a,h:25});
+  else if(f.i===7||f.i===8)out.push({t:'wp',wl:f.wl,p:a,h:110});
+  else if(f.i===9){out.push({t:'wc',wl:f.wl,p:a,h:60});out.push({t:'sock',wl:f.wl,p:par(f.wl,f.bx+(f.wl==='back'?0.4:f.wl==='front'?-0.4:0),f.bz+(f.wl==='left'?-0.4:f.wl==='right'?0.4:0)),h:40})}});
+ var sink=fpOf(1);if(sink)out.push({t:'sock',wl:sink.wl,p:par(sink.wl,sink.bx+(sink.wl==='back'?0.35:sink.wl==='front'?-0.35:0),sink.bz+(sink.wl==='left'?-0.35:sink.wl==='right'?0.35:0)),h:110});
+ else out.push({t:'sock',wl:'back',p:0.1,h:110});
+ out.push({t:'sw',wl:dq.wl,p:par(dq.wl,dq.sw[0],dq.sw[1]),h:90});
+ out.push({t:'lamp',wl:'ceil',p:0.5,q:0.5});out.push({t:'fan',wl:'ceil',p:0.5,q:0.1});
+ PTS=out;ptsCommit();ptsRender()}
+function ptsRender(){var box=g_('ptsui');if(!box)return;var h='<div style="margin:4px 0">';
+ ['wp','wc','wh','sock','sw','lamp','fan'].forEach(function(t){h+='<button type="button" class="ptadd" data-t="'+t+'" style="margin:2px;font-size:12px">+ '+T(PT_T[t][0])+'</button>'});
+ h+='</div><div style="margin:4px 0"><button type="button" id="ptauto" style="font-size:12px">'+T('Расставить по приборам')+'</button> <button type="button" id="ptclr" style="font-size:12px">'+T('Очистить')+'</button></div>';
+ PTS.forEach(function(q,i){var ceil=q.wl==='ceil';h+='<div class="fxrow" data-i="'+i+'" style="border-top:1px solid #e4ddd0;padding:3px 0"><b style="font-size:12px">'+(i+1)+'. '+T(PT_T[q.t][0])+'</b> ';
+  if(!ceil)h+='<select data-f="wl">'+['back','right','front','left'].map(function(w){return '<option value="'+w+'"'+(q.wl===w?' selected':'')+'>'+T({back:'задняя',right:'правая',front:'передняя',left:'левая'}[w])+'</option>'}).join('')+'</select> ';
+  h+='<button type="button" data-dup="'+i+'" title="'+T('копировать')+'" style="font-size:12px">⧉</button> <button type="button" data-del="'+i+'" style="font-size:12px">✕</button><br>';
+  h+='<span style="font-size:12px">⇄ </span><input type="range" data-f="p" min="0" max="1" step="0.005" value="'+q.p+'" style="width:120px"> ';
+  if(ceil)h+='<br><span style="font-size:12px">⇅ </span><input type="range" data-f="q" min="0" max="1" step="0.005" value="'+(q.q===undefined?0.5:q.q)+'" style="width:120px">';
+  else h+='<br><span style="font-size:12px">⇅ </span><input type="range" data-f="h" min="0" max="240" step="1" value="'+(q.h||0)+'" style="width:120px"> <input type="number" data-f="h" value="'+(q.h||0)+'" style="width:46px" title="'+T('высота, см')+'"> '+T('см');
+  h+='</div>'});
+ box.innerHTML=h}
+function ptsInit(){var box=g_('ptsui');ptsLoad();ptsRender();
+ box.addEventListener('click',function(e){var t=e.target;
+  if(t.classList&&t.classList.contains('ptadd')){var k=t.getAttribute('data-t'),q={t:k,wl:(k==='lamp'||k==='fan')?'ceil':'back',p:0.5,h:PT_T[k][1]};if(q.wl==='ceil')q.q=k==='fan'?0.1:0.5;PTS.push(q);ptsCommit();ptsRender()}
+  else if(t.id==='ptauto')ptsAuto();
+  else if(t.id==='ptclr'){PTS=[];ptsCommit();ptsRender()}
+  else if(t.hasAttribute&&t.hasAttribute('data-del')){PTS.splice(+t.getAttribute('data-del'),1);ptsCommit();ptsRender()}
+  else if(t.hasAttribute&&t.hasAttribute('data-dup')){var ii=+t.getAttribute('data-dup'),cp=JSON.parse(JSON.stringify(PTS[ii]));if(cp.wl==='ceil')cp.p=Math.min(1,+(cp.p+0.1).toFixed(3));else cp.p=Math.min(1,+(cp.p+0.08).toFixed(3));PTS.splice(ii+1,0,cp);ptsCommit();ptsRender()}});
+ function onch(e){var t=e.target,row=t.closest?t.closest('[data-i]'):null;if(!row||!t.getAttribute('data-f'))return;var i=+row.getAttribute('data-i'),f=t.getAttribute('data-f');
+  if(!PTS[i])return;PTS[i][f]=(f==='wl')?t.value:(+t.value);if(f==='h'){row.querySelectorAll('[data-f="h"]').forEach(function(el){if(el!==t)el.value=t.value})}ptsCommit()}
+ box.addEventListener('input',onch);box.addEventListener('change',onch)}
+function wallPtG(L,W,f,off){var x=f.bx,z=f.bz,a=L/2-off,b=W/2-off;return f.wl==='back'?[x,-b]:f.wl==='front'?[x,b]:f.wl==='left'?[-a,z]:[a,z]}
+function sewerRoot(L,W){var house=(g_('sw_m')||{value:'house'}).value!=='flat',t=fpOf(0),pt=(house&&t)?wallPtG(L,W,t,0.15):riserPt(L,W),wl=(g_('sw_w')||{value:'back'}).value,m=0.4,out,inn;
+ if(wl==='back'){out=[pt[0],-W/2-m];inn=[pt[0],-W/2+0.1]}else if(wl==='front'){out=[pt[0],W/2+m];inn=[pt[0],W/2-0.1]}else if(wl==='left'){out=[-L/2-m,pt[1]];inn=[-L/2+0.1,pt[1]]}else{out=[L/2+m,pt[1]];inn=[L/2-0.1,pt[1]]}
+ return {house:house,pt:pt,wl:wl,out:out,inn:inn}}
+function riserPt(L,W){var v=g_('rs').value,m=0.15;return [v[1]==='l'?-L/2+m:L/2-m,v[0]==='b'?-W/2+m:W/2-m]}
+function drawPlumb(){
+ var p=P(),L=p.L,W=p.W,cvs=g_('dev'),S=planSetup(cvs,L,W),c=S.ctx,SR2=sewerRoot(L,W),R0=SR2.pt;
+ planRoom(S,L,W,TR('Сантехническая схема (вид сверху, примерная)'));
+ if(SR2.house){var ed=SR2.wl==='back'?[R0[0],-W/2]:SR2.wl==='front'?[R0[0],W/2]:SR2.wl==='left'?[-L/2,R0[1]]:[L/2,R0[1]];pipe(S,Lp(R0,ed),'#888',6,[10,6]);var ep=S.pt(ed[0],ed[1]);c.fillStyle='#555';c.font='11px Arial';c.fillText('→ септик Ø110',ep[0]+6,ep[1]+14)}
+ var rp=S.pt(R0[0],R0[1]);c.fillStyle='#444';c.beginPath();c.arc(rp[0],rp[1],9,0,7);c.fill();c.fillStyle='#fff';c.font='10px Arial';c.fillText(SR2.house?'Вып':'Ст',rp[0]-(SR2.house?9:7),rp[1]+4);
+ var WI2=waterPt(L,W),boil=fpOf(5),src=boil?[boil.bx,boil.bz]:WI2,rows=[];
+ var kf2=kitchenPt(L,W);
+ if(g_('wi').value!=='same'){var wp_=S.pt(WI2[0],WI2[1]);c.fillStyle='#1f6fd0';c.beginPath();c.arc(wp_[0],wp_[1],8,0,7);c.fill();c.fillStyle='#fff';c.font='10px Arial';c.fillText('В',wp_[0]-3,wp_[1]+4);c.fillStyle='#1f6fd0';c.font='11px Arial';c.fillText(window.T('Ввод воды'),wp_[0]+10,wp_[1]-6)}
+ if(kf2){var kq=[kf2.bx,kf2.bz],kp_=S.pt(kq[0],kq[1]);if(g_('kt_c').checked)pipe(S,Lp(WI2,kq),'#1f6fd0',2.5);pipe(S,Lp(src,[kq[0]+0.05,kq[1]+0.05]),'#d03030',2.5);c.fillStyle='#2a7a2a';c.beginPath();c.arc(kp_[0],kp_[1],7,0,7);c.fill();c.fillStyle='#222';c.font='11px Arial';c.fillText(window.T('Кухня')+' (ХВ+ГВ)',kp_[0]+9,kp_[1]-6)}
+ var cold=[0,1,2,5,6,7,8,9],hot=[1,2,6,7,8],sew={0:'Ø110',1:'Ø50',2:'Ø50',6:'Ø50',7:'Ø50',8:'Ø50',9:'Ø50'};
+ FXPOS.forEach(function(f){var q=[f.bx,f.bz];
+  if(sew[f.i]){pipe(S,Lp([R0[0]+0.06,R0[1]+0.06],q),'#888',f.i===0?6:4,[10,6]);var sp_=S.pt(q[0],q[1]);plLabel(c,sp_[0]+6,sp_[1]+16,f.i===0?window.T('К110'):window.T('К50'),'#555')}
+  if(!ptsHas(['wp','wc','wh'])){if(cold.indexOf(f.i)>=0)pipe(S,Lp([WI2[0]-0.04,WI2[1]-0.04],[q[0]-0.04,q[1]-0.04]),'#1f6fd0',3);
+  if(hot.indexOf(f.i)>=0&&(!boil||f.i!==5))pipe(S,Lp([src[0]+0.04,src[1]+0.04],[q[0]+0.04,q[1]+0.04]),'#d03030',3)}});
+ if(ptsHas(['wp','wc','wh']))PTS.forEach(function(q){if(['wp','wc','wh'].indexOf(q.t)<0)return;var ps=ptsPos(L,W,p.H,q);
+  function dt(col,dx,lt){var xx=ps.x+ps.tx*dx,zz=ps.z+ps.tz*dx,b=S.pt(xx,zz);c.fillStyle=col;c.beginPath();c.arc(b[0],b[1],5,0,7);c.fill();plLabel(c,b[0]+8,b[1]-6,window.T(lt)+' '+Math.round(q.h),col);return [xx,zz]}
+  if(q.t!=='wh'){var cp=dt('#1f6fd0',q.t==='wp'?0.075:0,'Х');pipe(S,Lp([WI2[0]-0.04,WI2[1]-0.04],cp),'#1f6fd0',3)}
+  if(q.t!=='wc'){var hp=dt('#d03030',q.t==='wp'?-0.075:0,'Г');pipe(S,Lp([src[0]+0.04,src[1]+0.04],hp),'#d03030',3)}});
+ var T={0:['унитаз','хол. вода 15–25 см','Ø110'],1:['раковина','хол.+гор. ~55 см (подводка), смеситель ~85 см','Ø50'],2:['ванна','смеситель 60–80 см','Ø50'],5:['бойлер','оба патрубка снизу: хол. вход и гор. выход (смотри паспорт модели)','—'],6:['биде','хол.+гор. ~50 см','Ø50'],7:['душ. кабина','смеситель 100–120 см','Ø50 (трап/сифон)'],8:['душ без кабины','смеситель 100–120 см','Ø50 (трап)']};
+ var x=S.mx,y=S.ty;c.fillStyle='#1f1d1a';c.font='bold 15px Arial';c.fillText(TR('Точки подключения (типовые, проверь по своему опыту):'),x,y);y+=26;c.font='13px Arial';
+ FXPOS.forEach(function(f){var t=T[f.i];if(!t)return;c.fillText(TR(t[0])+': '+TR(t[1])+'; '+TR('слив')+' '+TR(t[2]),x,y);y+=22});
+ y+=14;c.font='13px Arial';c.fillStyle='#1f6fd0';c.fillText(TR('━ холодная вода'),x,y);y+=20;c.fillStyle='#d03030';c.fillText(TR('━ горячая (от бойлера, если он есть, иначе от ввода воды)'),x,y);y+=20;c.fillStyle='#777';c.fillText(TR('╍ канализация (унитаз Ø110, остальное Ø50)'),x,y);y+=26;
+ c.fillStyle='#7a4a00';c.fillText(TR('Черновик-ориентир: трубы показаны схематично (по прямым), высоты и диаметры'),x,y);y+=18;c.fillText(TR('типовые, проверь по нормам и своему опыту до закупки материалов.'),x,y);y+=30;
+ var nC=0,nH=0,n110=0,n50=0;if(ptsHas(['wp','wc','wh'])){PTS.forEach(function(q){if(q.t==='wp'){nC++;nH++}else if(q.t==='wc')nC++;else if(q.t==='wh')nH++})}else{FXPOS.forEach(function(f){if(cold.indexOf(f.i)>=0)nC++;if(hot.indexOf(f.i)>=0)nH++})}
+ FXPOS.forEach(function(f){if(sew[f.i]){if(f.i===0)n110++;else n50++}});
+ drawLegend(c,x,y,[['Х','холодная вода (водорозетка)',nC,'#1f6fd0'],['Г','горячая вода (водорозетка)',nH,'#d03030'],['К110','канализация Ø110 (унитаз)',n110,'#555'],['К50','канализация Ø50',n50,'#555']],'цифра рядом: высота от пола, см')}
+function drawElec(){
+ var p=P(),L=p.L,W=p.W,cvs=g_('dev'),S=planSetup(cvs,L,W),c=S.ctx;
+ planRoom(S,L,W,TR('Электрическая схема (вид сверху, примерная)'));
+ var dq=doorInfo(L,W),panel=[dq.cx+dq.nx*0.3,dq.cz+dq.nz*0.3],pp=S.pt(panel[0],panel[1]);
+ c.fillStyle='#222';c.fillRect(pp[0]-14,pp[1]-10,28,20);c.fillStyle='#fff';c.font='10px Arial';c.fillText('Щит',pp[0]-12,pp[1]+4);
+ var sink=fpOf(1),mir=fpOf(3),boil=fpOf(5),dry=fpOf(4);
+ var sock=sink?[sink.bx+0.35,sink.bz]:mir?[mir.bx+0.35,mir.bz]:[-L/2+0.3,-W/2+0.05];
+ var EP=elecPts(L,W,p.H),G=[],lab=function(q){var hh=Math.round(q.y*100);return q.k==='lamp'?T('Св'):q.k==='fan'?T('Вент'):q.k==='sw'?T('В')+' '+hh:T('Р')+' '+hh},lp=EP.lights.concat(EP.sws).map(function(q){return [q.x,q.z,lab(q),0]}),sp=EP.socks.map(function(q){return [q.x,q.z,lab(q),0.5]});
+ if(lp.length)G.push({n:'Свет и вытяжка',col:'#d6a800',pts:lp,P:EP.lightP});
+ if(dry)sp.push([dry.bx,dry.bz,'полотенцесушитель',0.1]);if(sp.length)G.push({n:'Розетки',col:'#e07a00',pts:sp,P:(EP.socks.length?0.5:0)+(dry?0.1:0)});
+ if(boil)G.push({n:'Электробойлер',col:'#c02020',pts:[[boil.bx,boil.bz,'бойлер',2.0]],P:2.0});var wm2=fpOf(9);if(wm2)G.push({n:'Стиральная машина',col:'#7a3fb0',pts:[[wm2.bx,wm2.bz,'стиральная машина',2.2]],P:2.2});
+ G.forEach(function(g){g.pts.forEach(function(q){pipe(S,Lp(panel,[q[0],q[1]]),g.col,2.5);var a=S.pt(q[0],q[1]);c.fillStyle=g.col;c.beginPath();c.arc(a[0],a[1],6,0,7);c.fill();plLabel(c,a[0]+8,a[1]-6,String(q[2]),g.col)})});
+ var std=[6,10,16,20,25,32,40],x=S.mx,y=S.ty,tot=0;
+ c.fillStyle='#1f1d1a';c.font='bold 15px Arial';c.fillText('Линии (ориентир):',x,y);y+=26;c.font='13px Arial';
+ G.forEach(function(g){var I=g.P*1000/230,need=I*1.25,br=std.filter(function(v){return v>=need})[0]||40,cab=br<=10?1.5:br<=16?2.5:4;tot+=g.P;
+  c.fillStyle=g.col;c.fillText('● '+g.n+': '+g.P.toFixed(2)+' кВт, ток ≈ '+I.toFixed(1)+' А, автомат '+br+' А, кабель '+cab+' мм²',x,y);y+=22});
+ c.fillStyle='#1f1d1a';y+=8;c.fillText('Общая мощность ≈ '+tot.toFixed(2)+' кВт (одновременно меньше)',x,y);y+=26;
+ c.fillText(TR('Розетки и бойлер: через УЗО (30 мА), розетки влагозащищённые (IP44),'),x,y);y+=20;c.fillText(TR('не ближе ~60 см к ванне/душу. Выключатель снаружи мокрой зоны.'),x,y);y+=26;
+ c.fillStyle='#7a4a00';c.fillText(TR('Черновик-ориентир, не проект: мощности и номиналы типовые, сверь с нормами'),x,y);y+=18;c.fillText(TR('твоей страны и проверь с электриком.'),x,y);y+=30;
+ var nl=EP.lights.filter(function(q){return q.k==='lamp'}).length,nf=EP.lights.filter(function(q){return q.k==='fan'}).length;
+ drawLegend(c,x,y,[['Р','розетка IP44',EP.socks.length,'#e07a00'],['В','выключатель',EP.sws.length,'#b08a00'],['Св','светильник',nl,'#b08a00'],['Вент','вытяжной вентилятор',nf,'#777']],'цифра рядом: высота от пола, см')}
+
+// ---------- 3D-слои: сантехника и электрика ----------
+function tube(pts,r,col){var m=mat(col);for(var k=0;k<pts.length-1;k++){var a=pts[k],b=pts[k+1],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.sqrt(dx*dx+dy*dy+dz*dz);if(len<1e-4)continue;
+ var c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,8),m);c.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);
+ c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/len,dy/len,dz/len));grp.add(c)}}
+function dot3(x,y,z,r,col){var m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat(col));m.position.set(x,y,z);grp.add(m)}
+function path3(a,b,y,ox){return [[a[0]+ox,y,a[1]+ox],[b[0]+ox,y,a[1]+ox],[b[0]+ox,y,b[1]+ox]]}
+var CH={0:[0.2,0],1:[0.55,0.55],2:[0.8,0.8],5:[0.2,2.2],6:[0.25,0.25],7:[1.1,1.1],8:[1.1,1.1],9:[0.6,0.6]};
+
+// ---------- сантехника v2: трассировка вдоль стен, фитинги, подсчёт ----------
+var PLS={ppr:'полипропилен',mp:'металлопласт',pex:'PEX',cu:'медь'};
+function plRoute(L,W,off,p1,w1,p2,w2){var a=L/2-off,b=W/2-off,P=4*a+4*b;
+ function sOf(p,w){var x=Math.max(-a,Math.min(a,p[0])),z=Math.max(-b,Math.min(b,p[1]));return w==='back'?x+a:w==='right'?2*a+(z+b):w==='front'?2*a+2*b+(a-x):4*a+2*b+(b-z)}
+ function pt(s){s=((s%P)+P)%P;if(s<=2*a)return[-a+s,-b];s-=2*a;if(s<=2*b)return[a,-b+s];s-=2*b;if(s<=2*a)return[a-s,b];s-=2*a;return[-a,b-s]}
+ var s1=sOf(p1,w1),s2=sOf(p2,w2),d=((s2-s1)%P+P)%P,fw=d<=P/2,pts=[pt(s1)],cs=[0,2*a,2*a+2*b,4*a+2*b];
+ if(fw){cs.map(function(c){return((c-s1)%P+P)%P}).filter(function(x){return x>1e-6&&x<d-1e-6}).sort(function(x,y){return x-y}).forEach(function(x){pts.push(pt(s1+x))})}
+ else{var bd=P-d;cs.map(function(c){return((s1-c)%P+P)%P}).filter(function(x){return x>1e-6&&x<bd-1e-6}).sort(function(x,y){return x-y}).forEach(function(x){pts.push(pt(s1-x))})}
+ pts.push(pt(s2));return pts}
+function plLen(p){var t=0;for(var i=0;i<p.length-1;i++)t+=Math.hypot(p[i+1][0]-p[i][0],(p[i+1][1]||0)-(p[i][1]||0),(p[i+1][2]||0)-(p[i][2]||0));return t}
+function hydroA(L,W){var a=L*W+2*(L+W)*0.2;if(fpOf(7)||fpOf(8))a+=3.8;if(fpOf(2))a+=1.2;return a}
+function planPlumb(L,W,H){
+ var res={segs:[],marks:[],cnt:{},rows:[]},C=res.cnt;function inc(k,n){C[k]=(C[k]||0)+(n===undefined?1:n)}
+ var SR=sewerRoot(L,W),R0=SR.pt,WI=waterPt(L,W),rw=waterWall(),boil=fpOf(5),dm=+g_('pl_main').value,rM=dm/2000+0.004,rB=0.0125;
+ var hotL=[1,2,6,7,8],coldL=[1,2,6,7,8,0,9],hasW=FXPOS.some(function(f){return CH[f.i]})||!!kitchenPt(L,W)||ptsHas(['wp','wc','wh']);
+ if(!hasW)return res;
+ function wallPt(f,off){var x=f.bx,z=f.bz,a=L/2-off,b=W/2-off;return f.wl==='back'?[x,-b]:f.wl==='front'?[x,b]:f.wl==='left'?[-a,z]:[a,z]}
+ var yCold=0.3,topC=false,yHot=boil&&topC?Math.min(H-0.12,boil.y0+boil.fh+0.15):0.62,oC=-0.03,oH=-0.06;
+ var rc=[WI[0],WI[1]];
+ // стояк
+ if(SR.house){res.segs.push({pts:[[R0[0],-0.05,R0[1]],[SR.out[0],-0.05,SR.out[1]]],r:0.055,col:0x777777});inc('sw110',plLen([[R0[0],-0.05,R0[1]],[SR.out[0],-0.05,SR.out[1]]]))}else res.segs.push({pts:[[R0[0],0,R0[1]],[R0[0],H,R0[1]]],r:0.045,col:0x888888});
+ if(g_('wi').value!=='same'){res.marks.push({t:'valve',x:WI[0],y:0.3,z:WI[1],col:0x1f6fd0});res.marks.push({t:'lbl',x:WI[0],y:0.75,z:WI[1],text:'Ввод воды'});inc('valve',1)}
+ function addRun(col,y,off,from,wf,items,kind){ // items: [{p,w,tap:[x,z],h,id}]
+  items.forEach(function(it){var rt=plRoute(L,W,off,from,wf,it.p,it.w),pl=rt.map(function(q){return[q[0],y,q[1]]});
+   // магистраль до ответвления: считаем длину, повороты
+   var len=plLen(pl);inc(kind==='c'?'run_main':'run_main_h',0);
+   it.len=len;it.turns=Math.max(0,pl.length-2);
+   res.segs.push({pts:pl,r:rM,col:col});
+   var q=pl[pl.length-1],top=[q[0],it.h,q[2]];
+   res.segs.push({pts:[q,top],r:rB,col:col});
+   // арматура на подводке
+   res.marks.push({t:'valve',x:q[0],y:Math.min(it.h-0.08,y+0.1),z:q[2],col:col});
+   res.marks.push({t:'union',x:q[0],y:Math.min(it.h-0.04,y+0.15),z:q[2]});
+   res.marks.push({t:'tap',x:q[0],y:it.h,z:q[2],col:col});
+   // счёт
+   var m=Math.abs(it.h-y);inc('pipe'+dm,len);inc('pipe20',m+0.1);
+   inc('elb'+dm,it.turns);inc('tee',1);inc('elb20',1);inc('valve',1);if(it.id!==0)inc('union',1);if(it.id>=20){if(it.id===20&&kind==='c')inc('mount',1);if(it.id===21)inc('angle',1)}else{if(it.id!==9)inc('mount',1);if(it.id===0||it.id===1||it.id===9)inc('angle',1)}})}
+ // сбор
+ var cI=[],hI=[];
+ var usePts=ptsHas(['wp','wc','wh']);
+ FXPOS.forEach(function(f){var h=CH[f.i];if(!h)return;
+  if(f.i===5)return;if(usePts)return;
+  var wp=wallPt(f,oC),wp2=wallPt(f,oH);
+  if(coldL.indexOf(f.i)>=0)cI.push({p:wp,w:f.wl,h:h[0],id:f.i});
+  if(hotL.indexOf(f.i)>=0)hI.push({p:wp2,w:f.wl,h:h[1],id:f.i})});
+ if(usePts)PTS.forEach(function(q){if(['wp','wc','wh'].indexOf(q.t)<0)return;var ps=ptsPos(L,W,H,q);function pf(d){return {bx:ps.x+ps.tx*d,bz:ps.z+ps.tz*d,wl:ps.wl}}
+  if(q.t==='wp'){cI.push({p:wallPt(pf(0.075),oC),w:ps.wl,h:q.h/100,id:20});hI.push({p:wallPt(pf(-0.075),oH),w:ps.wl,h:q.h/100,id:20})}
+  else if(q.t==='wc')cI.push({p:wallPt(pf(0),oC),w:ps.wl,h:q.h/100,id:21});
+  else hI.push({p:wallPt(pf(0),oH),w:ps.wl,h:q.h/100,id:22})});
+ var kf=kitchenPt(L,W);if(kf){if(g_('kt_c').checked)cI.push({p:wallPt(kf,oC),w:kf.wl,h:0.55,id:9});hI.push({p:wallPt(kf,oH),w:kf.wl,h:0.55,id:9});res.marks.push({t:'lbl',x:kf.bx,y:0.9,z:kf.bz,text:'Кухня'})}
+ // бойлер
+ if(boil){var tg=(boil.wl==='back'||boil.wl==='front')?[1,0]:[0,1],pc=wallPt(boil,oC),ph=wallPt(boil,oH),bb=boil.y0,tp=boil.y0+boil.fh;
+  var pcc=[pc[0]-tg[0]*0.07,pc[1]-tg[1]*0.07],phh=[ph[0]+tg[0]*0.07,ph[1]+tg[1]*0.07];
+  cI.push({p:pcc,w:boil.wl,h:Math.max(0.35,bb-0.05),id:5,boil:1});
+  res.marks.push({t:'sg',x:pcc[0],y:Math.max(0.45,bb-0.12),z:pcc[1]});
+  var hy=topC?tp:bb-0.05;res.marks.push({t:'union',x:phh[0],y:hy+0.05*(topC?1:-0.6),z:phh[1]});
+  res.marks.push({t:'valve',x:phh[0],y:topC?tp+0.1:Math.max(yHot+0.05,bb-0.15),z:phh[1],col:0xd03030});
+  res.segs.push({pts:[[phh[0],hy,phh[1]],[phh[0],yHot,phh[1]]],r:rM,col:0xd03030});
+  inc('union',2);inc('valve',3);inc('tee',1);inc('sg',1);var bl=+g_('bo_l').value;if(bl>=80){inc('exp',1);res.expL=Math.round(bl*0.1)}inc('pipe'+dm,Math.abs(yHot-hy)+0.3);inc('elb'+dm,1);
+  hI.forEach(function(it){it.fromBoil=1});
+  hotFrom=phh;hotW=boil.wl}
+ var hotFrom,hotW;
+ addRun(0x1f6fd0,yCold,oC,rc,rw,cI,'c');
+ if(hI.length){if(hotFrom){addRun(0xd03030,yHot,oH,hotFrom,hotW,hI,'h')}else addRun(0xd03030,yHot,oH,rc,rw,hI,'h')}
+ // насос
+ if(g_('pl_pump').checked){inc('pump');inc('filter');inc('check');inc('valve',4);inc('union',2);inc('tee',2);inc('pgauge');inc('accum');
+  res.marks.push({t:'pump',x:WI[0]+(WI[0]>0?-0.28:0.28),y:0.18,z:WI[1]+(WI[1]>0?-0.1:0.1)})}
+ // канализация (под плиткой, уклон ~2 см/м для Ø110, ~3 для Ø50)
+ var sw={0:110,1:50,2:50,6:50,7:50,8:50,9:50};
+ FXPOS.forEach(function(f){var d=sw[f.i];if(!d)return;var a0=wallPt(f,0.15),rt=plRoute(L,W,0.15,a0,f.wl,[R0[0],R0[1]],rw);
+  // прямой L-путь к стояку под полом
+  var pl=[[a0[0],-0.0,a0[1]],[a0[0],-0.05,a0[1]],[R0[0],-0.05,a0[1]],[R0[0],-0.05,R0[1]]],len=plLen(pl);
+  res.segs.push({pts:pl,r:d===110?0.055:0.025,col:0x777777});
+  inc('sw'+d,len);inc('swelb'+d,(SR.house&&f.i===0)?0:2);if(d===50){inc('swn50',1);inc('swcuff',1)}
+  if(f.i===7||f.i===8){res.marks.push({t:'trap',x:a0[0],y:0.03,z:a0[1]});inc('trap')}
+  if(f.i===0){inc('swtoilet')}});
+ var n50=C.swn50||0;if(n50){inc('swtee110',1);inc('swtee50',Math.max(0,n50-1))}
+ inc('swclamp',Math.ceil((C.sw50||0)/0.5)+Math.ceil((C.sw110||0)/0.9));
+ inc('swrev');if(!SR.house)inc('swvent',H+0.5);
+ (function(){var dp=doorInfo(L,W),hz=(dp.wl==='back'||dp.wl==='front'),ax=hz?0:2,pr=hz?2:0,c0=hz?dp.cx:dp.cz,hw=0.45,wl0=hz?dp.cz:dp.cx;
+  res.segs.forEach(function(sg){if((sg.col!==0x1f6fd0&&sg.col!==0xd03030)||sg.r!==rM)return;var np=[];
+   for(var k=0;k<sg.pts.length;k++){var a=sg.pts[k];np.push(a);var b=sg.pts[k+1];if(!b)break;
+    if(Math.abs(a[pr]-wl0)<0.12&&Math.abs(b[pr]-wl0)<0.12&&a[1]<2&&b[1]<2&&Math.abs(a[1]-b[1])<1e-6){
+     var lo=Math.min(a[ax],b[ax]),hi=Math.max(a[ax],b[ax]);
+     if(hi>c0-hw&&lo<c0+hw){var dv=b[ax]>a[ax]?1:-1,s0=c0-dv*hw,s1=c0+dv*hw,sa=dv>0?Math.max(s0,a[ax]):Math.min(s0,a[ax]),sb=dv>0?Math.min(s1,b[ax]):Math.max(s1,b[ax]);
+      var mk=function(sv,y){var q=[a[0],y,a[2]];q[ax]=sv;return q};
+      np.push(mk(sa,a[1]));np.push(mk(sa,0.02));np.push(mk(sb,0.02));np.push(mk(sb,a[1]));
+      inc('pipe'+dm,2*(a[1]-0.02));inc('elb'+dm,4)}}}
+   sg.pts=np})})();
+ var tw=(C['pipe'+dm]||0)+(C.pipe20||0),taps=C.mount||0;
+ inc('cpl',Math.ceil(tw/4)+2);inc('cap',taps+(boil?2:0));inc('clip',Math.ceil(tw/0.6));inc('insul',tw);inc('thr',taps+(boil?2:0));
+ res.warn=[];FXPOS.forEach(function(f){var d=sw[f.i];if(!d)return;var a1=wallPt(f,0.15),lg=Math.abs(a1[0]-R0[0])+Math.abs(a1[1]-R0[1]);if(!SR.house&&d===110&&lg>1.5)res.warn.push(TR('унитаз далеко от стояка')+' ('+lg.toFixed(1)+' '+TR('м')+'): '+TR('для Ø110 без вентиляции допустимо до 1–1,5 м, нужен воздушный клапан'));if(d===50&&lg>3.5)res.warn.push(TR(f.n)+': '+TR('слив')+' '+lg.toFixed(1)+' '+TR('м')+' '+TR('до стояка, допустимо до 3–3,5 м'))});
+ res.marks.push({t:'rev',x:SR.house?SR.inn[0]:R0[0],y:0.35,z:SR.house?SR.inn[1]:R0[1]});
+ if(SR.house)res.marks.push({t:'lbl',x:SR.inn[0],y:0.75,z:SR.inn[1],text:'Выпуск Ø110 на септик'});else res.marks.push({t:'lbl',x:R0[0],y:H+0.12,z:R0[1],text:'Стояк Ø110'});
+ if(boil)res.marks.push({t:'lbl',x:boil.bx,y:boil.y0+boil.fh+0.28,z:boil.bz,text:'Бойлер '+g_('bo_l').value+' л'});
+ if(cI.length)res.marks.push({t:'lbl',x:cI[0].p[0],y:0.22,z:cI[0].p[1],text:'Холодная Ø'+dm});
+ if(hI.length)res.marks.push({t:'lbl',x:hI[0].p[0],y:yHot+0.1,z:hI[0].p[1],text:'Горячая Ø'+dm});
+ return res}
+function lbl3(txt,x,y,z){var c=document.createElement('canvas');c.width=640;c.height=96;var g=c.getContext('2d');g.fillStyle='rgba(255,255,255,0.88)';g.fillRect(0,0,640,96);g.strokeStyle='#555';g.lineWidth=3;g.strokeRect(1,1,638,94);g.fillStyle='#222';g.font='bold 34px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,320,50);var t=new THREE.CanvasTexture(c);var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.position.set(x,y,z);sp.scale.set(0.8,0.12,1);sp.renderOrder=10;grp.add(sp)}
+function drawPlumb3D(L,W,H,inf){var r=planPlumb(L,W,H),cs=0;
+ var chrome=0xd8dde2,gold=0xd4af37,brass=0xb8860b,placed=[];
+ function put(geo,col,x,y,z,rx,ry,rz){var m=new THREE.Mesh(geo,mat(col));m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;grp.add(m);return m}
+ function safeLbl(txt,x,y,z){return;x=Math.max(-L/2+0.45,Math.min(L/2-0.45,x));var yy=y;for(var n=0;n<6;n++){var yc=yy;if(!placed.some(function(q){return Math.hypot(q[0]-x,q[2]-z)<0.5&&Math.abs(q[1]-yc)<0.2}))break;yy+=0.2}
+  placed.push([x,yy,z]);txt=String(txt).replace(/^(Горячая|Холодная|Бойлер)/,function(w){return T(w)}).replace(/ л$/,function(){return ' '+T('л')});lbl3(txt,x,yy,z);var sp=grp.children[grp.children.length-1];if(sp&&sp.isSprite)sp.scale.set(0.88,0.13,1)}
+ r.segs.forEach(function(sg){tube(sg.pts,sg.r,sg.col);
+  if(sg.r<0.03){for(var k=1;k<sg.pts.length-1;k++){var P0=sg.pts[k-1],P1=sg.pts[k],P2=sg.pts[k+1];
+    dot3(P1[0],P1[1],P1[2],sg.r*1.5,sg.col);
+    [P0,P2].forEach(function(Q){var dx=Q[0]-P1[0],dy=Q[1]-P1[1],dz=Q[2]-P1[2],l=Math.sqrt(dx*dx+dy*dy+dz*dz);if(l>0.06){var t=0.03/l;tube([P1,[P1[0]+dx*t,P1[1]+dy*t,P1[2]+dz*t]],sg.r*1.32,sg.col)}})}}});
+ r.marks.forEach(function(m){
+  if(m.t==='lbl'){safeLbl(T(m.text),m.x,m.y,m.z);return}
+  if(m.t==='valve'){put(new THREE.CylinderGeometry(0.02,0.02,0.05,14),m.col||0x1f6fd0,m.x,m.y,m.z);
+   put(new THREE.CylinderGeometry(0.023,0.023,0.012,6),brass,m.x,m.y+0.03,m.z);
+   put(new THREE.BoxGeometry(0.06,0.012,0.014),0xd32f2f,m.x,m.y+0.045,m.z)}
+  else if(m.t==='union'){put(new THREE.CylinderGeometry(0.024,0.024,0.026,6),gold,m.x,m.y,m.z);put(new THREE.CylinderGeometry(0.017,0.017,0.04,12),chrome,m.x,m.y,m.z)}
+  else if(m.t==='tap'){dot3(m.x,m.y,m.z,0.022,m.col);put(new THREE.CylinderGeometry(0.03,0.03,0.008,16),chrome,m.x,m.y,m.z,Math.PI/2,0,0)}
+  else if(m.t==='sg'){put(new THREE.BoxGeometry(0.075,0.05,0.05),0x2e8b57,m.x,m.y,m.z);put(new THREE.CylinderGeometry(0.022,0.022,0.016,16),0xffffff,m.x-0.02,m.y+0.04,m.z,Math.PI/2,0,0);put(new THREE.CylinderGeometry(0.01,0.01,0.03,10),0xd32f2f,m.x+0.024,m.y+0.04,m.z);safeLbl(T('Группа безопасности'),m.x,m.y+0.22,m.z)}
+  else if(m.t==='pump'){put(new THREE.BoxGeometry(0.16,0.13,0.18),0x2255aa,m.x,m.y,m.z);put(new THREE.CylinderGeometry(0.045,0.045,0.14,16),0x16397a,m.x,m.y+0.02,m.z,0,0,Math.PI/2);put(new THREE.CylinderGeometry(0.02,0.02,0.07,12),chrome,m.x-0.1,m.y-0.02,m.z,0,0,Math.PI/2);put(new THREE.CylinderGeometry(0.02,0.02,0.07,12),chrome,m.x+0.1,m.y-0.02,m.z,0,0,Math.PI/2);safeLbl(T('Насос'),m.x,m.y+0.2,m.z)}
+  else if(m.t==='trap'){put(new THREE.CylinderGeometry(0.06,0.06,0.012,16),chrome,m.x,m.y,m.z);safeLbl(T('Трап'),m.x,m.y+0.1,m.z)}
+  else if(m.t==='rev'){put(new THREE.BoxGeometry(0.08,0.1,0.07),0xf0e68c,m.x,m.y,m.z);safeLbl(T('Ревизия'),m.x+0.28,m.y+0.35,m.z)}});
+ var c=r.cnt,sys=T(PLS[g_('pl_sys').value]),dm=g_('pl_main').value,h='<h3>'+T('Сантехника: раскладка')+'</h3><small>'+T('Система')+': '+sys+'. '+T('Синее: холодная, красное: горячая, серое: канализация (под плиткой). Жёлтое: американки, цветные кружки: краны, зелёный блок: группа безопасности бойлера. Чтобы удобнее смотреть, скрой стены.')+'</small><br>';
+ function ln(a,b){return b?'<br>• '+a+': <b>'+b+'</b>':''}
+ h+='<b>'+T('Вода')+'</b>'+ln(T('Труба Ø')+dm+', '+T('м'),(c['pipe'+dm]||0).toFixed(1))+ln(T('Труба Ø')+'20, '+T('м'),(c.pipe20||0).toFixed(1))+ln(T('Угольники Ø')+dm,c['elb'+dm])+ln(T('Угольники Ø')+'20',c.elb20)+ln(T('Тройники'),c.tee)+ln(T('Шаровые краны'),c.valve)+ln(T('Американки'),c.union)+ln(T('Уголки с креплением под смеситель'),c.mount)+ln(T('Угловые краны (унитаз, раковина)'),c.angle)+ln(T('Группа безопасности бойлера'),c.sg);
+ h+=ln(T('Муфты'),c.cpl)+ln(T('Заглушки'),c.cap)+ln(T('Клипсы'),c.clip)+ln(T('Утеплитель труб, м'),c.insul?c.insul.toFixed(1):0)+ln(T('Комбинированные муфты с резьбой'),c.thr);
+ if(c.pump)h+=ln(T('Насос'),c.pump)+ln(T('Фильтр'),c.filter)+ln(T('Обратный клапан'),c.check)+ln(T('Манометр/реле'),c.pgauge)+ln(T('Гидроаккумулятор 8–24 л'),c.accum);
+ if(c.exp)h+=ln(T('Расширительный бак')+' ~'+r.expL+' '+T('л'),c.exp);
+ h+='<br><b>'+T('Канализация')+'</b>'+ln(T('Труба Ø')+'110, '+T('м'),(c.sw110||0).toFixed(1))+ln(T('Труба Ø')+'50, '+T('м'),(c.sw50||0).toFixed(1))+ln(T('Отводы Ø110'),c.swelb110)+ln(T('Отводы Ø50'),c.swelb50)+ln(T('Тройники 110/50'),c.swtee110)+ln(T('Тройники 50/50'),c.swtee50)+ln(T('Манжеты резиновые под сифон'),c.swcuff)+ln(T('Хомуты канализации'),c.swclamp)+ln(T('Трапы'),c.trap)+ln(T('Ревизия'),c.swrev)+ln(T('Вентиляция стояка, м'),c.swvent?c.swvent.toFixed(1):0)+'<br><small>'+T('Уклон: Ø110 ~2 см/м, Ø50 ~3,5 см/м. Количества ориентировочные (+запас 10% при покупке).')+'</small>'+(c.pump?'<br><small>'+T('Компактный насос поднимает давление на 0,8–1,5 бар. Если на вводе давления почти нет, нужна насосная станция с реле и гидроаккумулятором.')+'</small>':'')+(r.warn&&r.warn.length?'<br><small style="color:#a60">⚠ '+r.warn.map(T).join('<br>⚠ ')+'</small>':'');
+ inf.innerHTML=h}
+function layerExtras(L,W,H){var inf=g_('schinfo');inf.innerHTML='';if(LAYER==='tile'){ptsDraw3D(L,W,H);return}
+ if(LAYER==='plumb'){drawPlumb3D(L,W,H,inf)}
+ if(LAYER==='elec'){var dpl=doorInfo(L,W),panel=[dpl.cx,dpl.cz],sink=fpOf(1),mir=fpOf(3),boil2=fpOf(5),dry=fpOf(4);
+  var sock=sink?[sink.bx+0.35,sink.bz]:mir?[mir.bx+0.35,mir.bz]:[-L/2+0.3,-W/2+0.05],std=[6,10,16,20,25,32,40],rows2=[],tot=0;
+  var bx2=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.4,0.1),mat(0x333333));bx2.position.set(dpl.cx+dpl.nx*0.06,1.5,dpl.cz+dpl.nz*0.06);grp.add(bx2);
+  var EP=elecPts(L,W,H),G=[],lp=EP.lights.concat(EP.sws).map(function(q){return [q.x,q.y,q.z]}),sp=EP.socks.map(function(q){return [q.x,q.y,q.z]});
+  if(lp.length)G.push({n:'Свет и вытяжка',col:0xd6a800,P:EP.lightP,pts:lp});
+  if(dry)sp.push([dry.bx,1.0,dry.bz]);if(sp.length)G.push({n:'Розетки',col:0xe07a00,P:(EP.socks.length?0.5:0)+(dry?0.1:0),pts:sp});
+  if(boil2)G.push({n:'Электробойлер',col:0xc02020,P:2.0,pts:[[boil2.bx,1.4,boil2.bz]]});var wm3=fpOf(9);if(wm3)G.push({n:'Стиральная машина',col:0x7a3fb0,P:2.2,pts:[[wm3.bx,0.4,wm3.bz]]});
+  var pe=ptsHas(['sock','sw','lamp','fan']);G.forEach(function(g){g.pts.forEach(function(q){elecCable(L,W,H,dpl,q,g.col);if(!(pe&&(g.n==='Свет и вытяжка'||g.n==='Розетки')))dot3(q[0],q[1],q[2],0.035,g.col)});
+   var I=g.P*1000/230,need=I*1.25,br=std.filter(function(v){return v>=need})[0]||40,cab=br<=10?1.5:br<=16?2.5:4;tot+=g.P;
+   rows2.push('● '+g.n+': '+g.P.toFixed(2)+' кВт, '+I.toFixed(1)+' А, автомат '+br+' А, кабель '+cab+' мм²')});
+  if(pe)ptsDraw3D(L,W,H,['sock','sw','lamp','fan']);
+  inf.innerHTML='<h3>'+TR('Электрика (черновик)')+'</h3><small>'+TR('щит у двери, кабели в стене и над потолком (скрыто), наружу только розетки, выключатели и светильники. Номиналы типовые, проверь.')+'</small><br>'+rows2.join('<br>')+'<br>'+TR('Общая мощность')+' ≈ '+tot.toFixed(2)+' '+TR('кВт')}}
+
+// ---------- смета (материалы; цены из таблицы PR: вилка от–до, грн) ----------
+var PR={"grout_epoxy":{"n":"Затирка эпоксидная двухкомпонентная","u":"кг","min":893,"max":1266},"tile_wall": {"n": "Плитка настенная 30×60", "u": "м²", "min": 649, "max": 649}, "tile_floor": {"n": "Плитка напольная 60×60", "u": "м²", "min": 820, "max": 820}, "glue": {"n": "Клей плиточный, мешок 25 кг", "u": "мішок", "min": 342, "max": 342}, "grout_cement_2kg": {"n": "Затирка цементная Ceresit CE 40, 2 кг (в ванную НЕ берём)", "u": "уп", "min": 396, "max": 396}, "primer": {"n": "Грунтовка глубокого проникновения, 1 л", "u": "л", "min": 79, "max": 79}, "toilet": {"n": "Унитаз-компакт", "u": "шт", "min": 2999, "max": 2999}, "beacon": {"n": "Маяк штукатурный 6 мм (профиль)", "u": "м.п.", "min": 14, "max": 17}, "heat_cable": {"n": "Тёплый пол: нагревательный кабель", "u": "м.п.", "min": 129, "max": 129}, "mesh_pl": {"n": "Сетка штукатурная армирующая (стеклосетка 145–160 г/м²)", "u": "м²", "min": 22, "max": 26}, "frieze": {"n": "Фриз (бордюр), цена как плитка за м.п.", "u": "м.п.", "min": 649, "max": 820}, "mixer_shower": {"n": "Смеситель для душа", "u": "шт", "min": 999, "max": 3009}, "shower_cabin": {"n": "Душевая кабина", "u": "шт", "min": 7525, "max": 9450}, "shower_tray": {"n": "Душевой поддон 90×90 (стекло отдельно)", "u": "шт", "min": 4959, "max": 14532}, "siphon_sink": {"n": "Сифон для раковины/биде", "u": "шт", "min": 257, "max": 391}, "siphon_bath": {"n": "Сифон для ванны с переливом", "u": "шт", "min": 447, "max": 759}, "toilet_wall": {"n": "Унитаз подвесной (под инсталляцию)", "u": "шт", "min": 3994, "max": 4549}, "install": {"n": "Инсталляция для подвесного унитаза", "u": "шт", "min": 7309, "max": 7999}, "bath": {"n": "Ванна акриловая 170×70", "u": "шт", "min": 7042.4, "max": 7042.4}, "sink": {"n": "Раковина с пьедесталом", "u": "шт", "min": 2199, "max": 2199}, "mixer_sink": {"n": "Смеситель для раковины", "u": "шт", "min": 883, "max": 883}, "mixer_bath": {"n": "Смеситель для ванны", "u": "шт", "min": 867.4, "max": 867.4}, "boiler": {"n": "Электробойлер 80 л", "u": "шт", "min": 4150, "max": 8999}, "ppr20": {"n": "Труба PPR 20 мм", "u": "м", "min": 59.25, "max": 59.25}, "sewer110": {"n": "Труба канализационная 110 мм", "u": "м", "min": 159.67, "max": 159.67}, "socket_ip44": {"n": "Розетка влагозащищённая IP44", "u": "шт", "min": 193.1, "max": 193.1}, "cable_vvg_3x15": {"n": "Кабель медь ВВГ 3×1,5", "u": "м", "min": 56.59, "max": 63},"cable_vvg_3x25": {"n": "Кабель медь ВВГ 3×2,5", "u": "м", "min": 90.62, "max": 90.62},"bidet":{"n":"Биде керамика (средний класс)","u":"шт","min":2349,"max":4499},"cement":{"n":"Цемент М500, мешок 25 кг","u":"мешок","min":175,"max":250},"sand":{"n":"Песок строительный","u":"т","min":540,"max":620},"gravel":{"n":"Щебень гранитный","u":"т","min":950,"max":1150},"foam":{"n":"Пенополистирол/ЭППС 50 мм","u":"м²","min":131,"max":365},"hy_mastic":{"n": "Гидроизоляция: мастика обмазочная (2 слоя)", "u": "кг", "min": 198.9, "max": 255.71},"hy_tape":{"n": "Гидроизоляционная лента 120 мм", "u": "м", "min": 79.2, "max": 159.9},"hy_cuff":{"n": "Манжета гидроизоляционная на выводы труб/трап", "u": "шт", "min": 95, "max": 95},"pl_pipe_20":{"n": "Труба водопроводная Ø20", "u": "м", "min": 34.24, "max": 69.06},"pl_pipe_m":{"n": "Труба водопроводная (магистраль)", "u": "м", "min": 48, "max": 56.22},"pl_elb_20":{"n": "Угольник водопроводный Ø20", "u": "шт", "min": 6.4, "max": 8.05},"pl_tee":{"n": "Тройник водопроводный", "u": "шт", "min": 10.9, "max": 14.78},"pl_cpl":{"n": "Муфта соединительная", "u": "шт", "min": 4.8, "max": 5.99},"pl_valve":{"n": "Кран шаровой", "u": "шт", "min": 144.73, "max": 569.5},"pl_union":{"n": "Американка (разъёмное соединение)", "u": "шт", "min": 129, "max": 216},"pl_angle":{"n": "Кран угловой (унитаз/раковина)", "u": "шт", "min": 322, "max": 846},"bk":{"n": "Бетонконтакт", "u": "кг", "min": 81.07, "max": 117},"heat_el":{"n": "Тёплый пол электрический (мат)", "u": "м²", "min": 1514.61, "max": 3124},"sw_tee110":{"n": "Тройник канализационный 110/50", "u": "шт", "min": 97, "max": 319},"sw_elb110":{"n": "Отвод канализационный Ø110", "u": "шт", "min": 126, "max": 154},"sw_110":{"n": "Труба канализационная Ø110", "u": "м", "min": 276, "max": 397.7},"sw_50":{"n": "Труба канализационная Ø50", "u": "м", "min": 150, "max": 150},"sw_vent":{"n": "Труба вентиляции стояка Ø110", "u": "м", "min": 276, "max": 397.7},"sw_clamp":{"n": "Хомут крепления канализации", "u": "шт", "min": 12.76, "max": 60.52},"sw_rev":{"n": "Ревизия Ø110", "u": "шт", "min": 120, "max": 250.91},"sw_trap":{"n": "Трап душевой Ø50", "u": "шт", "min": 173.3, "max": 1500},"v_fan":{"n": "Вентилятор вытяжной (с обратным клапаном)", "u": "шт", "min": 1390, "max": 2890},"v_duct":{"n": "Воздуховод Ø100 (до выхода)", "u": "м", "min": 103.33, "max": 165},"washer":{"n": "Стиральная машина 6–7 кг", "u": "шт", "min": 11799, "max": 16499},"pl_pump":{"n": "Насос повышения давления", "u": "шт", "min": 1708.5, "max": 2420},"pl_filter":{"n": "Фильтр механической очистки", "u": "шт", "min": 359, "max": 2377},"pl_check":{"n": "Клапан обратный", "u": "шт", "min": 87, "max": 367.2},"pl_sg":{"n": "Группа безопасности бойлера", "u": "шт", "min": 670, "max": 2550},"pl_exp":{"n": "Расширительный бак для ГВС (8–12% от бойлера)", "u": "шт", "min": 1217.27, "max": 4521},"pl_insul":{"n": "Теплоизоляция труб (6–9 мм)", "u": "м", "min": 13.92, "max": 90}}; // из dom/prices.json, 29.11.2026, грн
+var PW={work_groove:{n:'Штробление под кабель тёплого пола',u:'м²'},work_selflev:{n:'Заливка самовыравнивающей смеси (до 20 мм)',u:'м²',min:450,max:450},work_plaster:{n:'Штукатурка стен по маякам (ЦПС)',u:'м²',min:400,max:480},work_prim_acr:{n:'Грунтование стен акриловым',u:'м²',min:40,max:40},work_prim_bk:{n:'Грунтование бетонконтактом',u:'м²',min:80,max:80},work_mesh:{n:'Сетка под штукатурку (монтаж)',u:'м²',min:150,max:150},work_splash:{n:'Набрызг (работа)',u:'м²'},work_screed:{n:'Стяжка пола цем.-песч. с армированием',u:'м²',min:500,max:600},work_gravel:{n:'Подсыпка щебня (работа)',u:'м²'},work_foam:{n:'Укладка пенополистирола (работа)',u:'м²'},work_hyd_film:{n:'Гидроизоляция под стяжку (работа)',u:'м²'},work_heat:{n:'Монтаж тёплого пола (работа)',u:'м²',min:250,max:500},work_install:{n:'Установка инсталляции с подвесным унитазом',u:'шт',min:1800,max:3500},work_bidet:{n:'Установка биде',u:'шт',min:800,max:1500},work_tray:{n:'Монтаж душевого поддона',u:'шт',min:1500,max:3000},work_tile_floor:{n:'Укладка плитки на пол',u:'м²',min:750,max:1000},work_tile_wall:{n:'Укладка плитки на стены',u:'м²',min:750,max:1000},work_frieze:{n:'Укладка фриза (как плитка, за м.п.)',u:'м.п.',min:750,max:1000},work_grout:{n:'Затирка швов эпоксидная (работа)',u:'м²',min:250,max:450},work_primer:{n:'Грунтовка стен (работа)',u:'м²',min:40,max:75},work_hydro:{n:'Гидроизоляция пола и стен (работа)',u:'м²',min:200,max:350},work_toilet:{n:'Установка унитаза',u:'шт',min:1400,max:2250},work_bath:{n:'Установка ванны',u:'шт',min:2500,max:4200},work_sink:{n:'Установка раковины',u:'шт',min:1400,max:2000},work_mixer:{n:'Установка смесителя',u:'шт',min:800,max:1100},work_boiler:{n:'Установка электробойлера',u:'шт',min:2000,max:3500}};
+var PW_SRC='прайсы мастеров (Квадратум, MAESTRO, PLITOCHNIKI, Будівельник, 24 Канал), 2026; затирка, грунтовка, инсталляция, биде, поддон, радиатор и тёплый пол пока оценка Gemini. Расценки ориентировочные, уточняйте у мастера на месте';
+var MISS={glass_shower:'Стекло/перегородка душа (в цену поддона не входит)',silicone:'Силикон санитарный (2–3 тубы)',check_valve:'Обратный клапан канализации (для дома с септиком)',lamp_ip:'Светильник влагозащищённый (IP44)',switch_ip:'Выключатель влагозащищённый (IP44)',washer:'Стиральная машина',sw_tee110:'Тройник канализационный 110/50 (45°)',sw_tee50:'Тройник канализационный 50/50 (45°)',sw_cuff:'Манжета резиновая 50/40 под сифон',sw_clamp:'Хомут крепления канализации',hy_mastic:'Гидроизоляция: мастика обмазочная (2 слоя)',hy_tape:'Гидроизоляционная лента 120 мм',hy_cuff:'Манжета гидроизоляционная на выводы труб/трап',v_fan:'Вентилятор вытяжной (с обратным клапаном)',v_duct:'Воздуховод Ø100 (до выхода)',pl_accum:'Гидроаккумулятор 8–24 л',pl_exp:'Расширительный бак для ГВС (8–12% от бойлера)',pl_cpl:'Муфта соединительная',pl_cap:'Заглушка (на время опрессовки)',pl_clip:'Клипса/крепёж трубы',pl_insul:'Теплоизоляция труб (6–9 мм)',pl_thr:'Муфта комбинированная с резьбой',pl_pipe_m:'Труба водопроводная (магистраль)',pl_pipe_20:'Труба водопроводная Ø20',pl_elb_m:'Угольник водопроводный (магистраль)',pl_elb_20:'Угольник водопроводный Ø20',pl_tee:'Тройник водопроводный',pl_valve:'Кран шаровой',pl_union:'Американка (разъёмное соединение)',pl_mount:'Уголок с креплением под смеситель',pl_angle:'Кран угловой (унитаз/раковина)',pl_sg:'Группа безопасности бойлера',pl_pump:'Насос повысительный',pl_filter:'Фильтр механической очистки',pl_check:'Клапан обратный',pl_pgauge:'Манометр / реле давления',pl_flex:'Подводка гибкая',sw_110:'Труба канализационная Ø110',sw_50:'Труба канализационная Ø50',sw_elb110:'Отвод канализационный Ø110',sw_elb50:'Отвод канализационный Ø50',sw_tee:'Тройник канализационный 110/50',sw_trap:'Трап душевой Ø50',sw_rev:'Ревизия Ø110',sw_vent:'Труба вентиляции стояка Ø110',heat_cable:'Тёплый пол: нагревательный кабель',self_lev:'Самовыравнивающаяся термосмесь (слой ~20 мм)',mesh_pl:'Сетка штукатурная армирующая',beacon:'Маяки штукатурные',bk:'Бетонконтакт',film_h:'Гидроизоляция: плёнка/ткань',heat_el:'Тёплый пол электрический (мат)',heat_wt:'Тёплый пол водяной (труба 16 мм)',grout_epoxy:'Затирка эпоксидная двухкомпонентная',frieze:'Фриз (бордюр)',bidet:'Биде',shower_cabin:'Душевая кабина',shower_tray:'Душ без кабины (поддон+стекло)',mixer_shower:'Смеситель для душа',toilet:'Унитаз-компакт',mixer_sink:'Смеситель для раковины'};
+var RATES={UAH:1,USD:null,EUR:null,PLN:null},RATE_NOTE='';
+var FALLBACK={USD:41.5,EUR:48.5,PLN:11.3}; // запасные (ориентир), реальный курс берём у НБУ
+function loadRates(){
+ ['USD','EUR','PLN'].forEach(function(c){try{fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode='+c+'&json').then(function(r){return r.json()}).then(function(j){if(j&&j[0]&&j[0].rate){RATES[c]=j[0].rate;RATE_NOTE=j[0].exchangedate;if(VIEW==='est')drawEst()}}).catch(function(){})}catch(e){}})}
+function rate(c){if(c==='UAH')return 1;return RATES[c]||FALLBACK[c]}
+function money(v,c){var sym={UAH:'₴',USD:'$',EUR:'€',PLN:'zł'}[c];var x=v/rate(c);return Math.round(x).toLocaleString('uk-UA')+' '+sym}
+function estRows(){
+ var p=P(),L=p.L,W=p.W,H=p.H,tl=p.tl,tw=p.tw,f1=p.f1,f2=p.f2,fa=L*W,wa=2*(L+W)*H-1.6,fr0=FR(),rows=[];
+ if(fr0.on){wa-=(2*(L+W)-(fr0.y1<2?0.8:0))*fr0.fh}
+ var kW=Math.max(tl,tw)>30?6:4.2,kF=Math.max(f1,f2)>30?6:4.2;
+ function add(id,qty,unit){rows.push({id:id,qty:qty,unit:unit})}
+
+ var pl=g_('pl_on').checked,plt=Math.max(5,+g_('pl_t').value||20)/10,wfull=2*(L+W)*H-1.6;
+ if(pl){var mass=17*plt*wfull*1.1,spl=g_('pl_spl').checked?9*wfull*1.1:0,tot=mass+spl;
+  add('cement',Math.ceil(tot*0.25/25),'мешок');add('sand',+(tot*0.75/1000).toFixed(2),'т');
+  var pp=g_('pl_pr').value;if(pp==='acr')add('primer',Math.ceil(wfull*0.2),'л');if(pp==='bk')add('bk',Math.ceil(wfull*0.3),'кг');
+  if(g_('pl_mesh').checked)add('mesh_pl',+(wfull*1.1).toFixed(1),'м²');
+  if(g_('pl_bea').checked)add('beacon',Math.ceil(2*(L+W)/1.5*H),'м.п.')}
+ var sc=g_('sc_on').checked,sct=Math.max(10,+g_('sc_t').value||30)/10;
+ if(sc){var sm=19*sct*fa*1.05;add('cement',Math.ceil(sm*0.25/25),'мешок');add('sand',+(sm*0.75/1000).toFixed(2),'т');
+  if(g_('sc_gr').checked)add('gravel',+(fa*0.1*1.5*1.1).toFixed(2),'т');
+  if(g_('sc_foam').checked)add('foam',+(fa*1.05).toFixed(1),'м²');
+  if(g_('sc_hyd').checked)add('film_h',+(fa*1.15+2*(L+W)*0.2).toFixed(1),'м²');
+  var ht=g_('sc_heat').value;if(ht==='el')add('heat_el',+(fa*0.8).toFixed(1),'м²');if(ht==='cb'){add('heat_cable',Math.ceil(fa*0.8*14),'м.п.');add('self_lev',Math.ceil(fa*30),'кг')}if(ht==='wt')add('heat_wt',Math.ceil(fa*6),'м.п.')}
+ add('tile_wall',+(wa*1.1).toFixed(1),'м²');
+ add('tile_floor',+(fa*1.1).toFixed(1),'м²');
+ add('glue',Math.ceil((fa*kF+wa*kW)*1.05/25),'мешок');
+ var grW=((tl*10+tw*10)/(tl*10*tw*10))*8*3*1.6*wa,grF=((f1*10+f2*10)/(f1*10*f2*10))*8*3*1.6*fa;
+ add('grout_epoxy',+((grW+grF)*1.1).toFixed(1),'кг');
+ add('primer',Math.ceil((fa+wa)*0.2),'л');
+ if(fr0.on){var frLen=2*(L+W)-(fr0.y1<2?0.8:0);add('frieze',+(frLen*1.05).toFixed(1),'м.п.')}
+ var map={0:'toilet',1:'sink',2:'bath',5:'boiler',6:'bidet',7:'shower_cabin',8:'shower_tray',9:'washer'};
+ FXPOS.forEach(function(f){if(f.i===0&&f.inst){add('toilet_wall',1,'шт');add('install',1,'шт')}else if(map[f.i])add(map[f.i],1,'шт');if(f.i===1||f.i===2||f.i===6||f.i===7||f.i===8)add('mixer_'+(f.i===2?'bath':f.i===7||f.i===8?'shower':'sink'),1,'шт')});
+ var nS=0,nB=0,nT=0;FXPOS.forEach(function(f){if(f.i===1||f.i===6)nS++;if(f.i===2)nB++;if(f.i===8)nT++});if(nS)add('siphon_sink',nS,'шт');if(nB)add('siphon_bath',nB,'шт');if(nT)add('glass_shower',1,'шт');if(FXPOS.length)add('silicone',2+nB,'шт');if((g_('sw_m')||{value:'house'}).value!=='flat'&&fpOf(0))add('check_valve',1,'шт');
+
+ var ha=hydroA(L,W);add('hy_mastic',+(ha*1.2*1.1).toFixed(1),'кг');add('hy_tape',+(2*(L+W)*1.1).toFixed(1),'м');
+ var pp=planPlumb(L,W,H),pc=pp.cnt,pm=g_('pl_main').value;
+ if(pc.mount||pc.sw50)add('hy_cuff',(pc.mount||0)+(pc.sw50?1:0)+(pc.trap||0),'шт');
+ add('v_fan',1,'шт');
+ (function(){var sink=fpOf(1),mir=fpOf(3),boil2=fpOf(5),dry=fpOf(4),dpe=doorInfo(L,W),pn=[dpe.cx,dpe.cz];
+  var sock=sink?[sink.bx+0.35,sink.bz]:mir?[mir.bx+0.35,mir.bz]:[-L/2+0.3,-W/2+0.05];
+  function run(q){return 0.8+Math.abs(q[0]-pn[0])+Math.abs(q[2]-pn[1])+(2.3-q[1])}
+  var EP=elecPts(L,W,H),l15=0,l25=0,ns=EP.socks.length;EP.lights.concat(EP.sws).forEach(function(q){l15+=run([q.x,q.y,q.z])});EP.socks.forEach(function(q){l25+=run([q.x,q.y,q.z])});
+  var nl=EP.lights.filter(function(q){return q.k==='lamp'}).length;if(nl)add('lamp_ip',nl,'шт');if(EP.sws.length)add('switch_ip',EP.sws.length,'шт');
+  if(dry){l25+=run([dry.bx,1.0,dry.bz]);ns++}
+  if(boil2)l25+=run([boil2.bx,1.4,boil2.bz]);var wm=fpOf(9);if(wm){l25+=run([wm.bx,0.4,wm.bz]);ns++}
+  add('cable_vvg_3x15',Math.ceil(l15*1.15),'м');add('cable_vvg_3x25',Math.ceil(l25*1.15),'м');add('socket_ip44',ns,'шт')})();
+ [['pl_pipe_m','pipe'+pm,'м'],['pl_pipe_20','pipe20','м'],['pl_elb_m','elb'+pm,'шт'],['pl_elb_20','elb20','шт'],['pl_tee','tee','шт'],['pl_valve','valve','шт'],['pl_union','union','шт'],['pl_mount','mount','шт'],['pl_angle','angle','шт'],['pl_sg','sg','шт'],['pl_pump','pump','шт'],['pl_filter','filter','шт'],['pl_check','check','шт'],['pl_pgauge','pgauge','шт'],['pl_accum','accum','шт'],['pl_exp','exp','шт'],['pl_cpl','cpl','шт'],['pl_cap','cap','шт'],['pl_clip','clip','шт'],['pl_insul','insul','м'],['pl_thr','thr','шт'],['sw_110','sw110','м'],['sw_50','sw50','м'],['sw_elb110','swelb110','шт'],['sw_elb50','swelb50','шт'],['sw_tee110','swtee110','шт'],['sw_tee50','swtee50','шт'],['sw_cuff','swcuff','шт'],['sw_clamp','swclamp','шт'],['sw_trap','trap','шт'],['sw_rev','swrev','шт'],['sw_vent','swvent','м']].forEach(function(a){var v=pc[a[1]];if(v)add(a[0],+(a[2]==='м'?Math.ceil(v*1.1*10)/10:v).toFixed(1),a[2])});
+ var seen={},out=[];rows.forEach(function(r){if(seen[r.id]){seen[r.id].qty=+(seen[r.id].qty+r.qty).toFixed(2)}else{seen[r.id]=r;out.push(r)}});return out}
+function workRows(){
+ var p=P(),L=p.L,W=p.W,H=p.H,fa=L*W,wa=2*(L+W)*H-1.6,fr0=FR(),rows=[];
+ if(fr0.on)wa-=(2*(L+W)-(fr0.y1<2?0.8:0))*fr0.fh;
+ function add(id,q,u){rows.push({id:id,qty:q,unit:u})}
+
+ var pl=g_('pl_on').checked,wfull=2*(L+W)*H-1.6;
+ if(pl){var pp=g_('pl_pr').value;if(pp!=='no')add(pp==='acr'?'work_prim_acr':'work_prim_bk',+wfull.toFixed(1),'м²');
+  if(g_('pl_mesh').checked)add('work_mesh',+wfull.toFixed(1),'м²');
+  add('work_plaster',+wfull.toFixed(1),'м²');if(g_('pl_spl').checked)add('work_splash',+wfull.toFixed(1),'м²')}
+ if(g_('sc_on').checked){add('work_screed',+fa.toFixed(1),'м²');
+  if(g_('sc_gr').checked)add('work_gravel',+fa.toFixed(1),'м²');if(g_('sc_foam').checked)add('work_foam',+fa.toFixed(1),'м²');
+  if(g_('sc_hyd').checked)add('work_hyd_film',+fa.toFixed(1),'м²');var ht=g_('sc_heat').value;if(ht==='cb'){add('work_groove',+fa.toFixed(1),'м²');add('work_heat',+fa.toFixed(1),'м²');add('work_selflev',+fa.toFixed(1),'м²')}else if(ht!=='no')add('work_heat',+fa.toFixed(1),'м²')}
+ add('work_tile_floor',+fa.toFixed(1),'м²');add('work_tile_wall',+wa.toFixed(1),'м²');if(fr0.on)add('work_frieze',+(2*(L+W)-(fr0.y1<2?0.8:0)).toFixed(1),'м.п.');
+ add('work_grout',+(fa+wa).toFixed(1),'м²');add('work_primer',+wa.toFixed(1),'м²');
+ add('work_hydro',+hydroA(L,W).toFixed(1),'м²');
+ var m={0:'work_toilet',2:'work_bath',1:'work_sink',5:'work_boiler',6:'work_bidet',8:'work_tray'},mix=0;
+ FXPOS.forEach(function(f){if(f.i===0&&f.inst)add('work_install',1,'шт');else if(m[f.i])add(m[f.i],1,'шт');if(f.i===1||f.i===2||f.i===6||f.i===7||f.i===8)mix++});
+ if(mix)add('work_mixer',mix,'шт');
+ return rows}
+function up(x,cur){if(!x||x.min==null)return '—';var a=money(x.min,cur),b=money(x.max||x.min,cur);return (x.max&&x.max!==x.min?a+' – '+b:a)+' / '+T(x.u)}
+
+function notesHtml(L,W,H){
+ var vol=L*W*H,q1=Math.round(vol*8),q2=Math.round(vol*10),duct=(L*W<=8)?100:125,ht=g_('sc_heat').value,fa=L*W,h='';
+ h+='<h3 style="margin-top:20px">'+T('Пояснения по результатам')+'</h3><ul style="font-size:14px;line-height:1.5">';
+ h+='<li><b>'+T('Вентиляция')+':</b> '+T('объём')+' '+vol.toFixed(1)+' м³, '+T('вентилятор')+' '+q1+'–'+q2+' '+T('м³/ч')+' ('+T('с запасом')+' ~'+Math.round(q2*1.15)+'), '+T('для совмещённого санузла по нормам около 50 м³/ч, подбирай не меньше расчёта и от 90 м³/ч; воздуховод')+' Ø'+duct+' '+T('мм, обратный клапан, вытяжка 10–20 см от потолка, приток: зазор под дверью 15–20 мм.')+'</li>';
+ if(ht!=='no'&&ht!=='wt'){var pw=Math.round(fa*0.8*160),st=ht==='cb'?Math.round(fa*0.8*100/(Math.ceil(fa*0.8*14))):0;
+  h+='<li><b>'+T('Тёплый пол')+':</b> '+T('мощность около')+' '+pw+' '+T('Вт')+' (150–180 '+T('Вт/м²')+'; '+T('для первого этажа над грунтом')+' 180–200)'+(ht==='cb'?', '+T('шаг кабеля 7,5–12,5 см, терморегулятор снаружи ванной, датчик в трубке Ø16')+'':'')+'. '+T('Отдельная линия, защита и УЗО по проекту электрика (для розеточных линий УЗО не более 30 мА по ДБН В.2.5-23:2025).')+'</li>'}
+ h+='<li><b>'+T('Электрика')+':</b> '+T('Ориентир для электрика: свет и вентилятор 3×1,5 мм², розетки и бойлер 3×2,5 мм², автоматы 10–16 А, УЗО для розеток не более 30 мА (ДБН В.2.5-23:2025), ДСУП по проекту. Электрические зоны ванной определяются по ДСТУ HD 60364-7-701, а не одним расстоянием. Работы выполняет квалифицированный электрик.')+'</li>';
+ h+='<li><b>'+T('Гидроизоляция')+':</b> '+T('2 слоя крест-накрест; пол сплошь, на стены не менее 20 см; в душе без поддона стены до 2–2,2 м; у ванны не менее 50 см выше борта; лента 120 мм по углам, манжеты на выводы.')+'</li></ul>';
+ h+='<h3 style="margin-top:20px">'+T('Порядок работ и паузы между этапами')+'</h3><table style="border-collapse:collapse;width:100%;font-size:13px"><tr style="background:#f1ece0"><th align=left>№</th><th align=left>'+T('Этап')+'</th><th align=left>'+T('Время')+'</th><th align=left>'+T('Ждать до следующего')+'</th></tr>';
+ [['Перегородки, рама инсталляции','1–2 дня','12–24 часа'],['Черновая разводка канализации, воды, электрики (опрессовка до штроб)','2–4 дня','не нужно'],['Штукатурка стен по маякам','2–3 дня','по техкарте (ориентир 1–2 недели на 10 мм слоя)'],['Утепление пола и стяжка 40–60 мм','1–2 дня','до 28 суток, смотри остаточную влажность по техкарте'],['Грунт и гидроизоляция, 2 слоя и лента','1–2 дня','интервалы по техкарте (часто 3–6 ч между слоями)'],['Тёплый пол (кабель в нивелирмассу 10–15 мм или мат в клей)','0,5–1 день','2–5 суток для смеси, мат сразу'],['Плитка на стены и пол (эластичный клей C2)','4–7 дней','24–48 ч до затирки'],['Затирка швов, силикон в углах','1–2 дня','до воды по техкарте затирки и герметика; тёплый пол по паспорту системы']].forEach(function(r,i){h+='<tr><td style="border-top:1px solid #ddd">'+(i+1)+'</td><td style="border-top:1px solid #ddd">'+T(r[0])+'</td><td style="border-top:1px solid #ddd">'+T(r[1])+'</td><td style="border-top:1px solid #ddd">'+T(r[2])+'</td></tr>'});
+ h+='</table><p><small>'+T('Источник: Gemini, ChatGPT, ДБН Украины. Все сроки и расходы ориентировочные, смотри техкарты материалов.')+'</small></p>';
+ return h}
+function estSummary(){var rows=estRows(),wr=workRows(),r={mn:0,mx:0,wmn:0,wmx:0,priced:0,total:rows.length+wr.length,pipe:0,sew:0,cab:0};
+ rows.forEach(function(q){var x=PR[q.id];if(x&&x.min!=null){r.priced++;r.mn+=x.min*q.qty;r.mx+=(x.max||x.min)*q.qty}
+  if(q.id==='pl_pipe_20'||q.id==='pl_pipe_m')r.pipe+=q.qty;if(q.id==='sw_110'||q.id==='sw_50')r.sew+=q.qty;if(q.id==='cable_vvg_3x15'||q.id==='cable_vvg_3x25')r.cab+=q.qty});
+ wr.forEach(function(q){var x=PW[q.id];if(x&&x.min!=null){r.priced++;r.wmn+=x.min*q.qty;r.wmx+=x.max*q.qty}});
+ r.pct=r.total?Math.round(100*r.priced/r.total):0;return r}
+function updLive(){var lb=g_('livebar');if(!lb)return;var cur=g_('cur').value,sm=estSummary();
+ lb.innerHTML='<b>'+money(sm.mn+sm.wmn,cur)+' – '+money(sm.mx+sm.wmx,cur)+'</b><br><small>'+T('Готовность сметы')+': '+sm.pct+'%'+(sm.pipe?' · '+T('Трубы')+' '+sm.pipe.toFixed(0)+' '+T('м'):'')+(sm.sew?' · '+T('Канализация')+' '+sm.sew.toFixed(0)+' '+T('м'):'')+(sm.cab?' · '+T('Кабель')+' '+sm.cab.toFixed(0)+' '+T('м'):'')+'</small>'}
+function drawEst(){var p0=P();
+ var cur=g_('cur').value,rows=estRows(),h='<h2>'+T('Смета')+' ('+cur+')</h2><div style="font-size:13px">'+T('Смета заполнена на')+' <b>'+estSummary().pct+'%</b> <small>('+T('цена найдена у позиций')+')</small></div><div class="prog"><i style="width:'+estSummary().pct+'%"></i></div><table style="border-collapse:collapse;width:100%;font-size:14px"><tr style="background:#f1ece0"><th align=left>'+T('Материал')+'</th><th>'+T('Цена за ед.')+'</th><th>'+T('Кол-во')+'</th><th>'+T('от')+'</th><th>'+T('до')+'</th></tr>',tmin=0,tmax=0,miss=0;
+ rows.forEach(function(r){var x=PR[r.id],name=x?T(x.n):T(MISS[r.id]||r.id);
+  if(x&&x.min!=null){var mn=x.min*r.qty,mx=(x.max||x.min)*r.qty;tmin+=mn;tmax+=mx;h+='<tr><td style="border-top:1px solid #ddd">'+name+'</td><td align=center style="border-top:1px solid #ddd;font-size:12px">'+up(x,cur)+'</td><td align=center style="border-top:1px solid #ddd">'+r.qty+' '+T(r.unit)+'</td><td align=right style="border-top:1px solid #ddd">'+money(mn,cur)+'</td><td align=right style="border-top:1px solid #ddd">'+money(mx,cur)+'</td></tr>'}
+  else{miss++;h+='<tr style="color:#999"><td style="border-top:1px solid #ddd">'+name+'</td><td align=center style="border-top:1px solid #ddd">—</td><td align=center style="border-top:1px solid #ddd">'+r.qty+' '+T(r.unit)+'</td><td colspan=3 align=center style="border-top:1px solid #ddd">'+T('нет данных')+'</td></tr>'}});
+ h+='<tr style="font-weight:700"><td colspan=3 style="border-top:2px solid #333">'+T('Материалы')+'</td><td align=right style="border-top:2px solid #333">'+money(tmin,cur)+'</td><td align=right style="border-top:2px solid #333">'+money(tmax,cur)+'</td></tr></table>';
+ var wmin=0,wmax=0;h+='<h3 style="margin-top:18px">'+T('Работы мастеров')+'</h3><table style="border-collapse:collapse;width:100%;font-size:14px"><tr style="background:#f1ece0"><th align=left>'+T('Работа')+'</th><th>'+T('Цена за ед.')+'</th><th>'+T('Кол-во')+'</th><th>'+T('от')+'</th><th>'+T('до')+'</th></tr>';
+ workRows().forEach(function(r){var x=PW[r.id];if(x.min==null){h+='<tr style="color:#999"><td style="border-top:1px solid #ddd">'+T(x.n)+'</td><td align=center style="border-top:1px solid #ddd">—</td><td align=center style="border-top:1px solid #ddd">'+r.qty+' '+T(r.unit)+'</td><td colspan=3 align=center style="border-top:1px solid #ddd">'+T('нет данных')+'</td></tr>';return}var mn=x.min*r.qty,mx=x.max*r.qty;wmin+=mn;wmax+=mx;h+='<tr><td style="border-top:1px solid #ddd">'+T(x.n)+'</td><td align=center style="border-top:1px solid #ddd;font-size:12px">'+up(x,cur)+'</td><td align=center style="border-top:1px solid #ddd">'+r.qty+' '+T(r.unit)+'</td><td align=right style="border-top:1px solid #ddd">'+money(mn,cur)+'</td><td align=right style="border-top:1px solid #ddd">'+money(mx,cur)+'</td></tr>'});
+ h+='<tr style="font-weight:700"><td colspan=3 style="border-top:2px solid #333">'+T('Работы')+'</td><td align=right style="border-top:2px solid #333">'+money(wmin,cur)+'</td><td align=right style="border-top:2px solid #333">'+money(wmax,cur)+'</td></tr><tr style="font-weight:700;background:#fff4d6"><td colspan=2>'+T('Всего')+'</td><td align=right>'+money(tmin+wmin,cur)+'</td><td align=right>'+money(tmax+wmax,cur)+'</td></tr></table><p><small>'+T('Расценки на работы')+': '+T(PW_SRC)+'.</small></p>';
+ if(miss)h+='<p style="color:#a60">'+T('Позиций без цены')+': '+miss+'. '+T('В итог они не входят.')+'</p>';
+ h+='<p><small>'+T('Цены ориентировочные, зависят от региона, бренда и города.')+(cur!=='UAH'?' '+T('Курс')+' '+(RATE_NOTE||T('запасной'))+'.':'')+'</small></p>';
+ h+=notesHtml(p0.L,p0.W,p0.H);g_('estdoc').innerHTML=h}
+var R3={size:3},rx=0.45,ry=0.5,dist=6;
+function cam(){var s=R3.size*dist/3;C.position.set(s*Math.sin(ry)*Math.cos(rx),s*Math.sin(rx)+1,s*Math.cos(ry)*Math.cos(rx));C.lookAt(0,0.8,0)}
+function size(){R.setSize(main.clientWidth,main.clientHeight,false);C.aspect=main.clientWidth/Math.max(1,main.clientHeight);C.updateProjectionMatrix()}
+function setLayer(l){LAYER=l;setView('3d');build()}
+var STEP_IDS=['b3d','bplumb','belec','bdev','best','binstr'],STEP_NAMES=['Комната','Вода','Электрика','Плитка','Смета','Инструкция'],STEPDONE={};
+try{STEPDONE=JSON.parse(localStorage.getItem('room3d_steps')||'{}')||{}}catch(e){STEPDONE={}}
+function stepIdx(){if(VIEW==='3d')return LAYER==='plumb'?1:LAYER==='elec'?2:0;if(VIEW==='plumb2d')return 1;if(VIEW==='elec2d')return 2;if(VIEW==='dev')return 3;if(VIEW==='est')return 4;if(VIEW==='instr')return 5;return 0}
+function setView(v){VIEW=v;g_('c').style.display=v==='3d'?'block':'none';g_('devwrap').style.display=v==='3d'?'none':'block';
+ var cur=stepIdx();STEPDONE[cur]=1;try{localStorage.setItem('room3d_steps',JSON.stringify(STEPDONE))}catch(e){}
+ STEP_IDS.forEach(function(id,k){g_(id).className='btn st'+(k===cur?' on':'')+(STEPDONE[k]?' done':'')});
+ var lastS=window.SHARE_MODE==='client'?3:5,nb=g_('nextbtn');if(nb){if(cur<lastS){nb.style.display='block';nb.textContent=T('Дальше')+': '+T(STEP_NAMES[cur+1])+' →'}else nb.style.display='none'}
+ var tb=g_('tog2d');if(tb){if(cur===1||cur===2){tb.style.display='block';tb.textContent=(VIEW==='3d')?T('План сверху'):T('3D-вид')}else tb.style.display='none'}
+ if(v==='3d')size();else drawView()}
+
+// ---------- вкладка «Инструкция» ----------
+function svgBox(inner,h){return '<svg viewBox="0 0 420 '+(h||190)+'" style="width:100%;max-width:520px;background:#fff;border:1px solid #e4ddd0;border-radius:8px;font-family:Arial,sans-serif;font-size:11px">'+inner+'</svg>'}
+function dg(kind){
+ var lab=function(x,y,t,a){return '<text x="'+x+'" y="'+y+'" fill="#333" text-anchor="'+(a||'start')+'">'+T(t)+'</text>'};
+ if(kind==='floor'){var L=[['#8aa2b8','Плитка 8–10 мм на клее 5–8 мм'],['#c9a56b','Стяжка 40–60 мм (сетка 50×50×3)'],['#d9d9d9','Плёнка 200 мкм (нахлёст 10–15 см)'],['#9ec9d9','ЭППС 50 мм'],['#b5a58a','Песок 50 мм (уплотнить)'],['#8a8a8a','Щебень 100 мм (уплотнить)'],['#7a5a3a','Грунт / основание']],h='',y=12;
+  L.forEach(function(l,i){var hh=[16,34,8,24,22,28,22][i];h+='<rect x="20" y="'+y+'" width="180" height="'+hh+'" fill="'+l[0]+'" stroke="#555"/><text x="210" y="'+(y+hh/2+4)+'" fill="#333">'+(i+1)+'. '+T(l[1])+'</text>';y+=hh});
+  h+='<rect x="12" y="12" width="8" height="'+(y-12)+'" fill="#e8d9c0" stroke="#555"/>'+lab(10,y+16,'Демпферная лента 8–10 мм по периметру')+lab(10,y+30,'Слои сверху вниз. Уклон к трапу 1–2 см на метр.');return svgBox(h,y+40)}
+ if(kind==='wall'){var h='<rect x="20" y="10" width="40" height="170" fill="#9a9a9a" stroke="#444"/>'+lab(40,100,'Стена','middle')+'<rect x="60" y="10" width="8" height="170" fill="#b8956a" stroke="#555"/><rect x="68" y="10" width="28" height="170" fill="#d9c9a8" stroke="#555"/>';
+  h+='<rect x="96" y="30" width="5" height="20" fill="#d03030"/><rect x="96" y="100" width="5" height="20" fill="#d03030"/><rect x="96" y="150" width="5" height="20" fill="#d03030"/>';
+  h+='<line x1="101" y1="10" x2="101" y2="180" stroke="#444" stroke-dasharray="4 3"/>'+lab(120,26,'1  Грунтовка')+lab(120,44,'2  Набрызг 3–5 мм (если нужен)')+lab(120,62,'3  Сетка (если нужна)')+lab(120,80,'4  Маяки: шаг около 1,5 м, по отвесу')+lab(120,98,'5  Слой раствора до 20 мм за проход')+lab(120,116,'6  Правило 2 м, затирка тёркой')+lab(120,134,'7  Увлажнять 2–3 суток')+lab(120,152,'8  Сушить по техкарте');return svgBox(h,190)}
+ if(kind==='sewer'){var h='<rect x="20" y="20" width="380" height="150" fill="#f6f2ea" stroke="#444"/><circle cx="360" cy="60" r="14" fill="#555"/>'+lab(360,90,'Стояк Ø110','middle')+'<rect x="344" y="104" width="32" height="12" fill="#f0e68c" stroke="#555"/>'+lab(360,130,'ревизия','middle');
+  h+='<line x1="60" y1="60" x2="346" y2="60" stroke="#777" stroke-width="6"/>'+lab(130,50,'унитаз, Ø110, уклон 2 см/м');
+  h+='<line x1="60" y1="110" x2="200" y2="110" stroke="#999" stroke-width="3"/><line x1="200" y1="110" x2="200" y2="62" stroke="#999" stroke-width="3"/>'+lab(70,104,'раковина Ø50, уклон 3,5 см/м');
+  h+='<circle cx="140" cy="150" r="10" fill="#c9c9c9" stroke="#555"/>'+lab(156,154,'трап в душе Ø50');
+  h+=lab(24,16,'Вид сверху, трубы под полом. Поворот = два отвода по 45°.');return svgBox(h,190)}
+ if(kind==='hydro'){var h='<rect x="20" y="10" width="14" height="150" fill="#9a9a9a" stroke="#444"/><rect x="20" y="146" width="370" height="14" fill="#c9a56b" stroke="#444"/>';
+  h+='<path d="M34 10 L34 146 L390 146" fill="none" stroke="#2a7fd0" stroke-width="4"/><path d="M38 10 L38 142 L390 142" fill="none" stroke="#4aa0f0" stroke-width="3"/><rect x="34" y="124" width="22" height="22" fill="#f0c040" opacity="0.7"/>';
+  h+=lab(60,30,'1-й слой, потом 2-й крест-накрест')+lab(60,50,'Заход на стены: не менее 200 мм (пол)')+lab(60,70,'Душ без поддона: до 2–2,2 м')+lab(60,90,'Ванна: не менее 500 мм выше борта')+lab(60,110,'Жёлтое: лента 120 мм в углу');return svgBox(h,190)}
+ if(kind==='tile'){var h='<rect x="20" y="10" width="40" height="170" fill="#9a9a9a" stroke="#444"/><rect x="60" y="10" width="22" height="170" fill="#d9c9a8" stroke="#555"/><rect x="82" y="10" width="8" height="170" fill="#b0b0c8"/><rect x="90" y="10" width="12" height="170" fill="#8aa2b8" stroke="#555"/>';
+  h+=lab(120,28,'Стена → штукатурка → грунт → гидро')+lab(120,46,'→ клей C2 (гребёнка 8–10 мм) → плитка')+lab(120,76,'Швы 2–3 мм (крестики)')+lab(120,94,'Большой формат: клей и на стену и на плитку')+lab(120,112,'За день не больше 3–4 рядов')+lab(120,130,'Простукивай: пустот быть не должно');return svgBox(h,190)}
+ if(kind==='plan'){var h='<rect x="40" y="20" width="340" height="150" fill="#f6f2ea" stroke="#444"/><line x1="40" y1="95" x2="380" y2="95" stroke="#d03030" stroke-dasharray="6 4"/>'+lab(46,90,'контрольная линия +1 м по периметру')+lab(46,40,'Ширина')+lab(300,40,'Длина')+lab(46,150,'Проверь диагонали, правило 2 м, отвес')+'<circle cx="360" cy="40" r="10" fill="#555"/>'+lab(360,66,'стояк','middle');return svgBox(h,190)}
+ return ''}
+function li(a,tag){return a.map(function(x){return '<li>'+x+'</li>'}).join('')}
+function drawInstr(){
+ var sfx=(LANG==='uk'&&window.INSTR_UK)?'_UK':(LANG==='en'&&window.INSTR_EN)?'_EN':'',D=(sfx?window['INSTR'+sfx]:window.INSTR)||[],N=sfx?window['INSTR_ORDER_NOTE'+sfx]:window.INSTR_ORDER_NOTE,GEN=sfx?window['INSTR_GENERAL'+sfx]:window.INSTR_GENERAL,DISC=sfx?window['INSTR_DISCLAIMER'+sfx]:window.INSTR_DISCLAIMER,h='<h2>'+T('Инструкция: от голых стен до плитки')+'</h2><p style="color:#555">'+T('Пошагово, с материалами, рецептами, временем и проверками. Нажми на этап, чтобы развернуть. Цифры ориентировочные, смотри техкарты производителей.')+'</p>';
+ if(DISC)h+='<div style="background:#fdecea;border:1px solid #e0a0a0;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px"><b>'+T('Важно')+':</b> '+DISC+'</div>';
+ if(N){h+='<div style="background:#fff4d6;border:1px solid #e0c870;border-radius:8px;padding:10px 14px;margin:10px 0"><b>'+N.title+'</b><br>'+N.text+'<ul style="margin:6px 0 0 18px">'+N.cases.map(function(c){return '<li><b>'+c[0]+':</b> '+c[1]+'</li>'}).join('')+'</ul></div>'}
+ if(GEN)h+='<div style="border:1px solid #e4ddd0;border-radius:8px;padding:8px 14px;margin:10px 0;background:#fff"><b>'+T('Общие правила для всех этапов')+'</b><ul style="margin:6px 0 0 18px;font-size:14px;line-height:1.5">'+GEN.map(function(g){return '<li><b>'+g[0]+':</b> '+g[1]+'</li>'}).join('')+'</ul></div>';
+ D.forEach(function(e){
+  h+='<details style="border:1px solid #e4ddd0;border-radius:10px;margin:10px 0;background:#fff"><summary style="cursor:pointer;padding:10px 14px;font-size:16px;font-weight:700;list-style:none"><span style="display:inline-block;background:#e0a100;color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;margin-right:8px">'+e.id+'</span>'+e.title+' <span style="font-weight:400;font-size:12px;color:#666;margin-left:8px">⏱ '+e.time+'</span></summary><div style="padding:4px 16px 14px;font-size:14px;line-height:1.5">';
+  h+='<p><b>'+T('Зачем')+':</b> '+e.why+'</p>';
+  if(e.skip&&e.skip!=='—')h+='<p><b>'+T('Что будет, если пропустить')+':</b> '+e.skip+'</p>';
+  h+='<p style="background:#eef6ff;border-radius:6px;padding:6px 10px"><b>'+T('Сколько ждать до следующего этапа')+':</b> '+e.wait+'</p>';
+  if(e.safety&&e.safety.length)h+='<div style="background:#fff4d6;border-radius:6px;padding:6px 10px;margin:8px 0"><b>'+T('Безопасность')+':</b><ul style="margin:4px 0 0 18px">'+li(e.safety)+'</ul></div>';
+  h+=dg(e.diagram);
+  h+='<h4>'+T('Материалы и инструменты')+'</h4><ul>'+li(e.materials)+'</ul>';
+  h+='<h4>'+T('Шаги')+'</h4><ol>'+li(e.steps)+'</ol>';
+  if(e.recipes&&e.recipes.length)h+='<h4>'+T('Рецепты и пропорции')+'</h4><ul>'+li(e.recipes)+'</ul>';
+  h+='<h4>'+T('Как проверить')+'</h4><ul style="list-style:none;margin-left:0;padding-left:0">'+e.checks.map(function(x){return '<li>☐ '+x+'</li>'}).join('')+'</ul>';
+  h+='<h4>'+T('Типичные ошибки')+'</h4><ul>'+li(e.mistakes)+'</ul>';
+  if(e.variants&&e.variants.length)h+='<h4>'+T('Как зависит от объекта')+'</h4><ul>'+li(e.variants)+'</ul>';
+  h+='</div></details>'});
+ h+='<p><small>'+T('Источники: нормы ДБН, техкарты Ceresit, Knauf, Mapei, практика мастеров. Сводка проверена помощниками (Рэмбо, Gemini, ChatGPT).')+'</small></p>';
+ g_('estdoc').innerHTML=h}
+function drawView(){if(VIEW==='instr'){g_('dev').style.display='none';g_('estdoc').style.display='block';drawInstr();return}if(VIEW==='est'){g_('dev').style.display='none';g_('estdoc').style.display='block';drawEst();return}g_('dev').style.display='block';g_('estdoc').style.display='none';
+ g_('dev').style.minWidth=VIEW==='dev'?'1500px':'950px';
+ if(VIEW==='dev')drawDev();else if(VIEW==='plumb2d')drawPlumb();else if(VIEW==='elec2d')drawElec()}
+var dr=false,px,py;
+cv.onpointerdown=function(e){dr=true;px=e.clientX;py=e.clientY};
+addEventListener('pointerup',function(){dr=false});
+addEventListener('pointermove',function(e){if(!dr)return;ry-=(e.clientX-px)*0.01;rx=Math.max(0.05,Math.min(1.5,rx+(e.clientY-py)*0.01));px=e.clientX;py=e.clientY});
+cv.onwheel=function(e){e.preventDefault();dist=Math.max(1.2,Math.min(10,dist+e.deltaY*0.005))};
+document.querySelectorAll('#side input,#side select').forEach(function(i){i.oninput=i.onchange=build});
+g_('fr_bath').onclick=function(){g_('fr_on').checked=true;g_('fr_mode').value='cm';g_('fr_val').value=60;build()};g_('fr_sink').onclick=function(){g_('fr_on').checked=true;g_('fr_mode').value='cm';g_('fr_val').value=85;build()};
+g_('lang').value=LANG;g_('lang').onchange=function(){LANG=this.value;try{localStorage.setItem('lang',LANG)}catch(e){};applyStatic();FXrebuild();ptsRender();setView(VIEW);build()};function b64e(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))}
+g_('bshare').onclick=function(){saveState();var st='';try{st=localStorage.getItem('room3d_state_v1')||'{}'}catch(e){}var o={};try{o=JSON.parse(st)}catch(e){}o.__lang=LANG;var enc=b64e(JSON.stringify(o)),base=location.href.split('?')[0].split('#')[0];
+ g_('sh_cl').value=base+'?share='+enc+'&mode=client';g_('sh_ml').value=base+'?share='+enc+'&mode=master';
+ g_('sh_t').textContent=T('Ссылки');g_('sh_c').textContent=T('Заказчику: только 3D, вода, электрика (без цен)');g_('sh_m').textContent=T('Мастеру: всё, со сметой и инструкцией');g_('sh_n').textContent=T('Ссылки откроются у других, когда сайт будет выложен в интернет. Проект записан в самой ссылке.');g_('sh_x').textContent=T('Закрыть');
+ document.querySelectorAll('#sharebox [data-cp]').forEach(function(b){b.textContent=T('Копировать')});g_('sharebox').style.display='block'};
+g_('sh_x').onclick=function(){g_('sharebox').style.display='none'};
+document.querySelectorAll('#sharebox [data-cp]').forEach(function(b){b.onclick=function(){var inp=g_(b.getAttribute('data-cp'));inp.select();try{navigator.clipboard.writeText(inp.value)}catch(e){document.execCommand('copy')}b.textContent=T('Скопировано')}});
+g_('mobx').onclick=function(){g_('mobhint').style.display='none';try{sessionStorage.setItem('mobhint','1')}catch(e){}};
+g_('nextbtn').onclick=function(){var k=stepIdx(),lastS=window.SHARE_MODE==='client'?3:5;if(k<lastS)g_(STEP_IDS[k+1]).click()};g_('tog2d').onclick=function(){var k=stepIdx();if(VIEW==='3d')setView(k===1?'plumb2d':'elec2d');else setView('3d')};
+g_('cur').onchange=function(){build()};loadRates();
+g_('b3d').onclick=function(){setLayer('tile')};g_('bdev').onclick=function(){setView('dev')};
+g_('best').onclick=function(){setView('est')};g_('binstr').onclick=function(){setView('instr')};
+g_('bplumb').onclick=function(){setLayer('plumb')};g_('belec').onclick=function(){setLayer('elec')};
+g_('bprint').onclick=function(){if(VIEW==='est'){window.print();return}if(VIEW==='3d')setView(LAYER==='plumb'?'plumb2d':LAYER==='elec'?'elec2d':'dev');setTimeout(function(){window.print()},200)};
+addEventListener('resize',function(){if(VIEW==='3d')size()});(function(){var sp=new URLSearchParams(location.search),sh=sp.get('share');if(sh){try{var o=JSON.parse(b64d(sh));if(o.__lang){LANG=o.__lang;try{localStorage.setItem('lang',LANG)}catch(e){}g_('lang').value=LANG}delete o.__lang;localStorage.setItem('room3d_state_v1',JSON.stringify(o))}catch(e){}}
+ window.SHARE_MODE=sp.get('mode')||'';})();
+applyStatic();restoreState();ptsInit();size();build();setView(VIEW);
+if(window.SHARE_MODE==='client'){Array.prototype.slice.call(g_('side').children).forEach(function(el){var keep=el.id==='steps'||el.querySelector&&(el.querySelector('#lang')||el.id==='info'||el.id==='schinfo');if(!keep&&el.id!=='info'&&el.id!=='schinfo')el.style.display='none'});['best','binstr'].forEach(function(id){g_(id).style.display='none'});g_('livebar').style.display='none';STEP_IDS=['b3d','bplumb','belec','bdev']}
+if(innerWidth<800){try{if(!sessionStorage.getItem('mobhint'))g_('mobhint').style.display='block'}catch(e){g_('mobhint').style.display='block'}}
+(function loop(){if(VIEW==='3d'){cam();R.render(S,C)}requestAnimationFrame(loop)})();
+</script><a id="chatbtn" href="https://t.me/DigitalProMax229_bot" target="_blank" rel="noopener"><span style="font-size:22px">💬</span><span id="chatbtn_t">Чат-бот: задать вопрос</span></a>
+<script>(function(){var T={uk:'Чат-бот: поставити питання',ru:'Чат-бот: задать вопрос',en:'Chat bot: ask a question'};var sel=document.getElementById('lang'),t=document.getElementById('chatbtn_t');function u(){t.textContent=T[sel.value]||T.ru}if(sel){sel.addEventListener('change',u);u()}})();</script>
+</body></html>
