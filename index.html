@@ -32,12 +32,20 @@ h2{font-size:clamp(26px,4.5vw,34px);margin:0 0 18px}
 footer{padding:36px 0 60px;color:var(--muted);font-size:15px}
 footer a{color:var(--ink)}
 @media(max-width:600px){.about{grid-template-columns:1fr}.about .photo{max-width:220px}}
+.gsw{display:grid;grid-template-columns:1fr 1fr;border:1px solid #a99c84;border-radius:12px;overflow:hidden;background:#fff}.gsw button{border:0;border-radius:0;background:none;min-height:44px;padding:0 8px;font:600 15px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1f1d1a;cursor:pointer;margin:0}.gsw button[aria-pressed=true]{background:#1f1d1a;color:#fff}
+.gbox{color:#1f1d1a;font-size:16px;line-height:1.45}.gbox *{box-sizing:border-box}.gbox #gh{font-size:22px;line-height:1.25;margin:0 0 4px}.gbox #gsub{color:#6b6459;margin-bottom:12px}.gbox #gsub:empty,.gbox #gsay:empty,.gbox #gheard:empty,.gbox #gtips:empty{display:none}.gbox #gsay{color:#1d6b2c;font-weight:600;margin:6px 0 12px}.gbox #gsay.err{color:#9c1f12}
+#gmic{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:68px;border:0;border-radius:16px;background:#b9560f;color:#fff;font:700 20px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer}#gmic:hover{background:#9d480b}#gmic.on{background:#9c1f12;animation:gpl 1.2s ease-in-out infinite alternate}@keyframes gpl{to{box-shadow:0 0 0 9px rgba(156,31,18,.18)}}
+#gf{display:flex;gap:8px;margin-top:10px}#gin{flex:1;min-width:0;height:50px;border:1px solid #a99c84;border-radius:12px;padding:0 14px;background:#fff;font:inherit;color:#1f1d1a}#gin::placeholder{color:#6b6459}#ggo{height:50px;border:1px solid #a99c84;border-radius:12px;background:#fff;color:#1f1d1a;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
+.gbox #gheard{color:#6b6459;font-size:14px;margin-top:10px;overflow-wrap:anywhere}.gbox #gtips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.gbox #gtips button{border:1px solid #cbbfa9;border-radius:10px;background:#fff;color:#1f1d1a;padding:8px 12px;min-height:42px;font:inherit;font-size:15px;line-height:1.35;text-align:left;cursor:pointer}.gbox #gpriv{color:#6b6459;font-size:13px;margin:12px 0 0}
+.gbox :focus-visible,.gsw :focus-visible{outline:3px solid #7fb0f0;outline-offset:2px}@media(prefers-reduced-motion:reduce){#gmic.on{animation:none}}
+#gsay_box{background:#fffdf9;border-radius:18px;padding:22px;margin:0 0 26px;max-width:640px}#gsay_box .gbox #gh{font-size:28px;margin:0 0 6px}.glng{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px}.glng button{border:0;background:none;font:inherit;font-size:15px;color:#6b6459;min-height:42px;padding:0;cursor:pointer}.glng button[aria-pressed=true]{color:#1f1d1a;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
   <h1>Ремонт <span>не заканчивается</span></h1>
   <p class="sub">Он только приостанавливается на некоторое время.<br>Валерий, 60 лет. Строитель. Ремонтирую дом в украинском селе и учусь работать с ИИ.</p>
+  <div id="gsay_box"></div>
   <a class="btn" href="https://t.me/DigitalProMax229_bot?start=pdf__sait">Написать Валерию</a>
   <a class="btn" href="room3d.html">3D-калькулятор санузла</a>
   <a class="btn" href="dom3d.html">Дом в 3D</a>
@@ -92,7 +100,7 @@ footer a{color:var(--ink)}
   <h2>Посчитать самому</h2>
   <div class="grid">
     <div class="card"><h3><a href="dom3d.html">Дом в 3D: стены, фасад, крыша</a></h3><p>Выбери ракушняк, газоблок, шлакоблок или кирпич, сними крышу, посмотри на солнце днём и вечером. Сразу видно, сколько нужно блоков.</p><span class="tag">новое</span></div>
-    <div class="card"><h3><a href="room3d.html">Санузел в 3D: плитка и смета</a></h3><p>Своя комната в объёме, стена в разрезе по слоям, твоя плитка по фото, схемы воды и электрики, материалы и цены.</p><span class="tag">обновлено</span></div>
+    <div class="card"><h3><a href="room3d.html">Санузел в 3D: плитка и смета</a></h3><p>Можно просто рассказать голосом. Своя комната в объёме, стена в разрезе по слоям, твоя плитка по фото, схемы воды и электрики, материалы и цены.</p><span class="tag">обновлено</span></div>
     <div class="card"><h3><a href="svet.html">Свет отключили</a></h3><p>Какая станция или инвертор нужна вашему дому и на сколько часов хватит.</p><span class="tag">первая версия</span></div>
     <div class="card"><h3><a href="plitka.html">Материалы: плитка, клей, затирка</a></h3><p>Сколько плитки, клея и затирки брать, чтобы не ездить в магазин три раза.</p><span class="tag">первая версия</span></div>
   </div>
@@ -103,6 +111,136 @@ footer a{color:var(--ink)}
   Telegram-канал: <a href="https://t.me/nepokolebimiy229">t.me/nepokolebimiy229</a> · YouTube: <a href="https://youtube.com/@Digital_Pro_Max">@Digital_Pro_Max</a><br>
   Сайт сделан вместе с ИИ (Claude).
 </div></footer>
+<script>
+// Понимает фразы про плитку (русский и украинский). Без сети и без нейросети.
+var GP=(function(){
+var U={ноль:0,нуль:0,один:1,одна:1,одно:1,одного:1,два:2,две:2,дві:2,двух:2,три:3,трех:3,чотири:4,четыре:4,пять:5,"п'ять":5,шесть:6,шість:6,семь:7,сім:7,восемь:8,вісім:8,девять:9,"дев'ять":9};
+var N={десять:10,одиннадцать:11,одинадцять:11,двенадцать:12,дванадцять:12,тринадцать:13,тринадцять:13,четырнадцать:14,чотирнадцять:14,пятнадцать:15,"п'ятнадцять":15,шестнадцать:16,шістнадцять:16,семнадцать:17,сімнадцять:17,восемнадцать:18,вісімнадцять:18,девятнадцать:19,"дев'ятнадцять":19};
+var D={двадцать:20,двадцять:20,тридцать:30,тридцять:30,сорок:40,пятьдесят:50,"п'ятдесят":50,шестьдесят:60,шістдесят:60,семьдесят:70,сімдесят:70,восемьдесят:80,вісімдесят:80,девяносто:90,"дев'яносто":90};
+var H={сто:100,двести:200,двісті:200,триста:300,четыреста:400,чотириста:400,пятьсот:500,"п'ятсот":500,шестьсот:600,шістсот:600,семьсот:700,сімсот:700,восемьсот:800,вісімсот:800,девятьсот:900,"дев'ятсот":900};
+function toks(s){s=' '+s.toLowerCase().replace(/ё/g,'е').replace(/[’`ʼ]/g,"'")+' ';s=s.replace(/(\d)\s*[xх×*]\s*(?=\d)/g,'$1 на ').replace(/(\d)\s*\/\s*(?=\d)/g,'$1 на ').replace(/(\d):(\d)/g,'$1.$2').replace(/(\d)[.,](\d)/g,'$1.$2').replace(/(\d)([а-яіїє])/g,'$1 $2').replace(/([а-яіїє])(\d)/g,'$1 $2').replace(/[^a-zа-яіїєґ0-9.' ]+/g,' , ').replace(/\.(?!\d)/g,' , ');return s.split(/\s+/).filter(Boolean)}
+// целое словами: сто двадцать пять
+function word(t,i){var j=i,v=0,ok=false;if(t[j]in H){v+=H[t[j++]];ok=true}if(t[j]in D){v+=D[t[j++]];ok=true;if(t[j]in U&&U[t[j]]>0)v+=U[t[j++]]}else if(t[j]in N){v+=N[t[j++]];ok=true}else if(t[j]in U){v+=U[t[j++]];ok=true}return ok?{v:v,e:j}:null}
+function raw(t,i){if(t[i]===undefined)return null;if(/^\d+(\.\d+)?$/.test(t[i]))return{v:parseFloat(t[i]),e:i+1,dec:/\./.test(t[i])};return word(t,i)}
+function unit(w){return /^(м|метр|метра|метров|метри|метрів|метрах)$/.test(w)?'m':/^(см|сантим\S*|сант\S*)$/.test(w)?'cm':/^(мм|мил{1,2}им\S*|міліметр\S*)$/.test(w)?'mm':null}
+function qty(t,i){
+ if(/^(полтора|полтор\S*|півтора)$/.test(t[i]))return{v:1.5,u:'m',e:unit(t[i+1])==='m'?i+2:i+1};
+ if(/^метр$/.test(t[i])){var k=raw(t,i+1);if(k&&k.v>=10&&k.v<100&&!unit(t[k.e]))return{v:1+k.v/100,u:'m',e:k.e};if(k&&k.v<100&&unit(t[k.e])==='cm')return{v:1+k.v/100,u:'m',e:k.e+1};if(/^(на|x|х)$/.test(t[i+1]||'')||/^(на|x|х)$/.test(t[i-1]||''))return{v:1,u:'m',e:i+1};return null}
+ var a=raw(t,i);if(!a)return null;var e=a.e,u=unit(t[e]);if(u)e++;
+ var whole=!a.dec&&a.v<=30,met=u==='m'||(!u&&a.v<=12);
+ if(whole&&met){
+  if(/^(с|з|із)$/.test(t[e])&&/^полов\S*$/.test(t[e+1])){e+=2;if(unit(t[e])==='m')e++;return{v:a.v+.5,u:'m',e:e}}
+  if(/^(целых|цілих)$/.test(t[e])||t[e]==='запятая'||t[e]==='кома'||t[e]==='точка'||t[e]==='и'||t[e]==='і'||t[e]==='й'){var z=raw(t,e+1);if(z&&!z.dec&&z.v>0&&z.v<100&&!/^(на|x|по)$/.test(t[z.e]||'')){var ue=unit(t[z.e]);if(!(ue==='cm'))return{v:a.v+(z.v<10?z.v/10:z.v/100),u:'m',e:ue==='m'?z.e+1:z.e}}}
+  var b=raw(t,e);if(b&&!b.dec&&b.v<100&&(b.v>=10||unit(t[b.e])==='cm'||/^0\d$/.test(t[e]))){var ub=unit(t[b.e]);if(ub!=='mm')return{v:a.v+b.v/100,u:'m',e:ub?b.e+1:b.e}}
+ }
+ return{v:a.v,u:u,e:e}}
+var K=[['height',/^(высот|висот|потол|стел[яіюь]|стеле)/],['door',/^двер/],['win',/^(окн|окон|вікн|вікон)/],['tile',/^(плитк|плиток|плиточк|кафел|кахл|керам|мозаик|мозаїк)/],['wall',/^(стен[аыеу]?$|стенам|стенах|стенк|стін|стен$)/],['floor',/^(пол$|пола$|полу$|полы$|подлог|підлог|підлоз)/],['len',/^(длин|довжин)/],['wid',/^(ширин)/],['room',/^(комнат|кімнат|санузел|санвузол|туалет|кухн|ванной$|ванная$|ванную$|помещен|приміщен|размер|розмір|ванній$|душев)/],['area',/^(квадрат|кв$|м2$|площад|площ)/]];
+function kw(w){for(var i=0;i<K.length;i++)if(K[i][1].test(w))return K[i][0];return null}
+var COL=[[/^бел|^біл/,'#f4f3ef','белый'],[/^сер(ая|ой|ую|ый|ого|ые|ым)|^сір/,'#a9abac','серый'],[/^беж/,'#e2d3b8','бежевый'],[/^черн|^чорн/,'#2d2d2f','чёрный'],[/^зелен/,'#7fa38a','зелёный'],[/^син/,'#3f618f','синий'],[/^голуб|^блакитн/,'#a9c8d8','голубой'],[/^коричн/,'#8a6446','коричневый'],[/^роз|^рож/,'#dcb1ae','розовый'],[/^желт|^жовт/,'#e4c767','жёлтый'],[/^красн|^червон/,'#a8433a','красный']];
+var OBJ=[[/^унитаз|^унітаз/,0,'унитаз'],[/^раковин|^умывальник|^умивальник/,1,'раковина'],[/^ванн[ау]$|^ванны$/,2,'ванна'],[/^зеркал|^дзеркал/,3,'зеркало'],[/^бойлер/,5,'бойлер'],[/^душ$|^душев|^душов/,7,'душевая'],[/^биде$|^біде$/,6,'биде'],[/^полотенц|^рушник/,4,'полотенцесушитель'],[/^стиральн|^стиралк|^пральн/,9,'стиральная машина']];
+function m2(q){return q.u==='cm'?q.v/100:q.u==='mm'?q.v/1000:q.u==='m'?q.v:q.v>12?q.v/100:q.v}
+// true = «убери», false = «поставь», null = не сказано. Понимает и «убери ванну», и «ванну и раковину убери», «насос не нужен»
+var NV=/^(убер|убра|прибер|прибра|удал|забер|выключ|вимкн|вимк)/;
+function neg(t,n,is){var m,k;for(m=n-1;m>=0&&m>=n-7;m--){if(NV.test(t[m])){for(k=m-1;k>=0&&(/^(и|і|й|та)$/.test(t[k])||is(t[k]));k--);if(k<m-1&&m<n){var own=false;for(var z=m+1;z<n;z++)if(!/^(и|і|й|та|,|ещё|еще|ще|тоже)$/.test(t[z])&&!is(t[z]))own=true;if(own)break}return true}if(t[m]==='без')return true;if(/^(постав|добав|додай|установ|встанов|включ|увімк)/.test(t[m])){for(k=n+1;0;);return after()===true&&!anyObj()?true:false}if(/^(есть|є)$/.test(t[m]))return false;if(t[m]===','&&!is(t[m-1]||''))break}
+ function after(){for(k=n+1;k<t.length&&(/^(и|і|й|та|,|тоже|ещё|еще|ще|мне|мені)$/.test(t[k])||is(t[k]));k++);if(NV.test(t[k]||''))return true;if(t[k]==='не'&&/^(над|нуж|треб|потріб|став|счит|раху)/.test(t[k+1]||'')){k++;return true}return null}
+ function anyObj(){for(var y=k+1;y<t.length&&/^(и|і|й|та)$/.test(t[y]);y++);return is(t[y]||'')}
+ var f=after();return f&&!anyObj()?true:null}
+function isObj(w){return OBJ.some(function(o){return o[0].test(w)})}
+function parse(s,ask){
+ var t=toks(s),r={set:{},on:[],off:[],notes:[]},i,j,el=[];
+ if(t.some(function(w){return /^(заново|сначала|спочатку|сброс\S*|очист\S*)$/.test(w)}))r.reset=true;
+ // цепочки размеров
+ for(i=0;i<t.length;){var q=qty(t,i);if(q){var c={k:'c',q:[q],i:i};j=q.e;while(/^(на|x|х|by)$/.test(t[j]||'')){var n=qty(t,j+1);if(!n)break;c.q.push(n);j=n.e}
+   if(c.q.length===1&&/^\d+$/.test(t[j]||'')&&!q.u&&q.v>=10&&+t[j]>=10){n=qty(t,j);c.q.push(n);j=n.e}
+   var lu=c.q[c.q.length-1].u;if(lu==='mm'||lu==='cm')c.q.forEach(function(x){if(!x.u&&(lu==='mm'||x.v>=5))x.u=lu});c.e=j;el.push(c);i=j;continue}
+  var k=kw(t[i]);if(k==='wall'&&i&&/^(высот|висот|длин|довжин|ширин|толщин)/.test(t[i-1]))k=null;if(k==='room'&&/^(размер|розмір)/.test(t[i])&&/^(плит|кафел|двер|окн|вікн)/.test(t[i+1]||''))k=null;if(k==='room'&&/^душев/.test(t[i]))k=null;
+  if(k)el.push({k:k,i:i,w:t[i]});i++}
+ var cs=el.filter(function(x){return x.k==='c'});
+ function near(c,set,lim){ // ближайшее ключевое слово: сначала слева, потом справа, не перескакивая другую цепочку
+  var p=el.indexOf(c),a,l=null,rr=null;for(a=p-1;a>=0&&el[a].k!=='c';a--)if(set.indexOf(el[a].k)>=0){l=el[a];break}
+  for(a=p+1;a<el.length&&el[a].k!=='c';a++)if(set.indexOf(el[a].k)>=0){rr=el[a];break}
+  if(l&&!l.used)return l;if(rr&&!rr.used&&!(el[el.indexOf(rr)+1]&&el[el.indexOf(rr)+1].k==='c'&&el[el.indexOf(rr)+1].i-rr.i<=2&&rr.k!=='height'))return rr;return null}
+ var tiles=[],used=false;
+ cs.forEach(function(c){var q=c.q,w=near(c,['door','win','height','len','wid','tile','wall','floor','room','area']),k=w&&w.k,prev=el[el.indexOf(c)-1];
+  if(q.length>=2){
+   var small=q.every(function(x){return m2(x)<=12&&(x.u==='m'||(!x.u&&x.v<=12))}),big=q.every(function(x){return x.u==='cm'||x.u==='mm'||(!x.u&&x.v>=5)});
+   if(k==='door'||k==='win'){r.set[k]=[m2(q[0]),m2(q[1])];w.used=true;return}
+   var tk=el.slice(0,el.indexOf(c)).reverse(),tl=false;for(j=0;j<tk.length&&tk[j].k!=='c';j++)if(tk[j].k==='tile')tl=true;var rm=k==='room'||k==='len';
+   if(small&&!(tl&&q.every(function(x){return m2(x)<=1.25})&&q[0].v%1)){r.set.room=[m2(q[0]),m2(q[1])];if(q[2])r.set.h=m2(q[2]);if(w&&/^(room|len|wid|area)$/.test(k))w.used=true;c.room=1;return}
+   if(q.length===2&&!tl&&(rm||q.every(function(x){return m2(x)>=1.3&&x.u!=='mm'}))&&q.every(function(x){return m2(x)>=.8})){r.set.room=[m2(q[0]),m2(q[1])];if(w&&/^(room|len|wid|area)$/.test(k))w.used=true;c.room=1;return}
+   if(q.length===3&&!tl&&q.every(function(x){return m2(x)>=.8})){r.set.room=[m2(q[0]),m2(q[1])];r.set.h=m2(q[2]);c.room=1;return}
+   var cm=q.slice(0,2).map(function(x){return x.u==='mm'?x.v/10:x.u==='m'||(!x.u&&x.v<3)?x.v*100:x.v});if(!q[0].u&&!q[1].u&&cm[0]>=100&&cm[1]>=100&&(cm[0]>120||cm[1]>120))cm=cm.map(function(v){return v/10});
+   c.tile=cm;tiles.push(c);return}
+  // одно число
+  var x=q[0],nx=t[c.e]||'';if(/^(квадрат|кв$|м2)/.test(nx)||k==='area'){r.area=x.v;return}
+  if(/^(процент|відсот)/.test(nx)||/^(штук|шт$|мешк|мішк|грн|гривен|гривень)/.test(nx))return;
+  var lw=null;for(j=el.indexOf(c)-1;j>=0&&el[j].k!=='c';j--)if(['height','len','wid','door','win'].indexOf(el[j].k)>=0){lw=el[j];if(lw.k==='door'&&j&&/^(height|wid)$/.test(el[j-1].k)&&lw.i-el[j-1].i<=1)lw=el[j-1];break}
+  var nxt=el[el.indexOf(c)+1],k1=(lw&&!lw.used?lw:null)||(nxt&&['height','len','wid'].indexOf(nxt.k)>=0?nxt:null);
+  if(!k1&&w&&w.k==='tile'&&(x.u==='cm'||x.v>=5)){c.tile=[x.v,x.v];return}
+  if(k1){k1.used=true;var bd=el.some(function(z){return z.k==='door'&&Math.abs(z.i-c.i)<=4&&(k1.k==='wid'||(k1.k==='height'&&z.i<c.i&&m2(x)<=2.35))});
+   if(k1.k==='door'||(bd&&k1.k==='wid')){r.set.door=[m2(x)<3&&x.v>=5||x.u?m2(x):x.v>12?x.v/100:x.v,null];return}if(bd&&k1.k==='height'){r.set.door=[r.set.door?r.set.door[0]:null,m2(x)];return}
+   if(k1.k==='height'){r.set.h=m2(x);return}if(k1.k==='len'){r.set.L=m2(x);return}if(k1.k==='wid'){r.set.W=m2(x);return}}
+  if(ask==='h'||ask==='L'||ask==='W')r.set[ask]=m2(x);else if(ask==='door')r.set.door=[m2(x),null];else if(ask==='tile'&&x.v>=5)r.set.tile=[x.v,x.v];else r.lost=x.v});
+ // к чему относится плитка: слово до размера или после
+ var seq=el.filter(function(x){return x.tile||x.k==='wall'||x.k==='floor'}),surf=seq.filter(function(x){return !x.tile});r.surf=surf.map(function(x){return x.k});
+ if(tiles.length){var post=seq[0].tile&&!seq[seq.length-1].tile&&tiles.every(function(c){var n=seq[seq.indexOf(c)+1];return n&&!n.tile});
+  tiles.forEach(function(c){var p=seq.indexOf(c),f=[],a;if(post)for(a=p+1;a<seq.length&&!seq[a].tile;a++)f.push(seq[a].k);else for(a=p-1;a>=0&&!seq[a].tile;a--)f.push(seq[a].k);
+   if(!f.length){if(tiles.length===1&&r.set.tileW===undefined)r.set.tile=c.tile;else if(!r.set.tileW)r.set.tileW=c.tile;else r.set.tileF=c.tile}
+   if(f.indexOf('wall')>=0)r.set.tileW=c.tile;if(f.indexOf('floor')>=0)r.set.tileF=c.tile})}
+ if(ask==='tile'&&!tiles.length&&r.set.room&&Object.keys(r.set).length===1&&r.set.room.every(function(v){return v<=1.25})){r.set={tile:r.set.room.map(function(v){return v*100})}}
+ // только пол, без стен
+ var j1=' '+t.join(' ')+' ';if(/ (только|лише|тільки) (на )?(пол|пола|подлог\S*|підлог\S*) /.test(j1)||/ без стен | без стін | (стены|стіни) не (надо|нужно|считай|рахуй|треба) /.test(j1))r.only='floor';
+ if(/ (только|лише|тільки) (на )?(стен\S*|стін\S*) /.test(j1)||/ без пола | без підлоги | (пол|підлогу) не (надо|нужно|считай|рахуй|треба) /.test(j1))r.only='wall';
+ if(/ (и|і|й|та) (пол|пола|подлогу|підлогу) (и|і|й|та) (стен\S*|стін\S*) | (пол|підлогу|подлогу) (и|і|й|та) (стен\S*|стін\S*) | (стен\S*|стін\S*) (и|і|й|та) (на )?(пол|пола|підлогу|подлогу) /.test(j1)&&!r.only)r.only='both';
+ // цвет и приборы
+ t.forEach(function(w,n){COL.forEach(function(c){if(c[0].test(w)){var b=null,d=9;t.forEach(function(x,m){var z=kw(x);if((z==='wall'||z==='floor')&&Math.abs(m-n)<d){d=Math.abs(m-n);b=z}});r.set[b==='floor'?'colF':b==='wall'?'colW':'colA']=[c[1],c[2]]}});
+  OBJ.forEach(function(o){if(o[0].test(w)){var v=neg(t,n,isObj);v=v===null?null:!v;if(v===true)r.on.push([o[1],o[2]]);if(v===false)r.off.push([o[1],o[2]])}})});
+ if(/ (симметричн\S*|симетричн\S*|по центру) /.test(j1))r.sym=true;
+ r.q=/ (сколько|скільки|какая цена|почем|стоит|коштує|хватит) /.test(j1)?(/ (стоит|коштує|денег|грошей|цена|ціна|почем) /.test(j1)?'cost':/ кле(й|я|ю) /.test(j1)?'glue':/ затирк\S* /.test(j1)?'grout':null):null;
+ return r}
+return{parse:parse,toks:toks,qty:qty,m2:m2,neg:neg,COL:COL,OBJ:OBJ}})();
+if(typeof module!=='undefined')module.exports=GP;
+
+// Общий микрофон и простой блок «скажи или напиши» для всех страниц
+var GT={ru:{mic:'Нажми и говори',lis:'Слушаю…',ph:'или напиши здесь',go:'Готово',heard:'Услышала: ',vv:'Голосом',mm:'Вписать вручную',nomic:'Этот браузер не умеет слушать. Напиши словами или включи диктовку на клавиатуре телефона.',deny:'Микрофон закрыт. Нажми на значок слева от адреса сайта и разреши микрофон.',net:'Не получилось распознать речь: нет связи. Можно написать.',quiet:'Ничего не услышала. Нажми и скажи ещё раз.',priv:'Речь в текст переводит сам браузер, для этого он может отправлять звук своему сервису. Мы голос не записываем.',vo:'Отвечать вслух'},
+uk:{mic:'Натисни й говори',lis:'Слухаю…',ph:'або напиши тут',go:'Готово',heard:'Почула: ',vv:'Голосом',mm:'Вписати вручну',nomic:'Цей браузер не вміє слухати. Напиши словами або увімкни диктування на клавіатурі телефона.',deny:'Мікрофон закритий. Натисни на значок ліворуч від адреси сайту й дозволь мікрофон.',net:'Не вдалося розпізнати мову: немає зв’язку. Можна написати.',quiet:'Нічого не почула. Натисни і скажи ще раз.',priv:'Мову в текст перетворює сам браузер, для цього він може надсилати звук своєму сервісу. Ми голос не записуємо.',vo:'Відповідати вголос'}};
+var GS={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},pass:function(v){try{sessionStorage.setItem('golos_say',v)}catch(e){}},take:function(){try{var v=sessionStorage.getItem('golos_say');sessionStorage.removeItem('golos_say');return v}catch(e){return null}},manual:function(){return GS.get('rezhim')==='ruki'}};
+var GI='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg>';
+var GASK='<div id="gask"><button type="button" id="gmic">'+GI+'<span id="gmt"></span></button><form id="gf"><input id="gin" type="text" autocomplete="off" enterkeyhint="done" maxlength="400" aria-label="Скажи или напиши"><button type="submit" id="ggo"></button></form></div>';
+function gsw(on,cb,lang){var d=document.createElement('div');d.className='gsw';d.setAttribute('role','group');['v','m'].forEach(function(k){var b=document.createElement('button');b.type='button';b.dataset.m=k;b.onclick=function(){cb(k==='v')};d.appendChild(b)});d.upd=function(v){var t=GT[lang()]||GT.ru;d.children[0].textContent=t.vv;d.children[1].textContent=t.mm;d.children[0].setAttribute('aria-pressed',!!v);d.children[1].setAttribute('aria-pressed',!v)};d.upd(on);return d}
+function gsay(s,lang){if(!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(s);u.lang=lang==='uk'?'uk-UA':'ru-RU';speechSynthesis.cancel();speechSynthesis.speak(u)}
+// lang(): 'ru'|'uk'; hear(text); note(text) — подсказка об ошибке
+function gmic(lang,hear,note){var B=document.getElementById('gmic'),M=document.getElementById('gmt'),I=document.getElementById('gin'),rec=null,on=false,self={};
+ self.upd=function(){var t=GT[lang()]||GT.ru;M.textContent=on?t.lis:t.mic;B.classList.toggle('on',on);I.placeholder=t.ph;document.getElementById('ggo').textContent=t.go};
+ self.stop=function(){if(on)try{rec.abort()}catch(e){}};
+ B.onclick=function(){var R=window.SpeechRecognition||window.webkitSpeechRecognition,t=GT[lang()]||GT.ru;if(on){try{rec.stop()}catch(e){}return}if(!R){note(t.nomic);I.focus();return}
+  if(window.speechSynthesis)speechSynthesis.cancel();var fin='',err=null,dead=false;rec=new R();rec.lang=lang()==='uk'?'uk-UA':'ru-RU';rec.interimResults=true;rec.continuous=false;
+  rec.onresult=function(e){if(dead)return;var a='';for(var i=0;i<e.results.length;i++)a+=(a?' ':'')+e.results[i][0].transcript;fin=a;I.value=a};
+  rec.onerror=function(e){err=e.error;if(err==='aborted')dead=true};
+  rec.onend=function(){on=false;self.upd();if(dead)return;if(fin.trim()){I.value='';hear(fin)}else note(/not-allowed|service-not-allowed|audio-capture/.test(err||'')?t.deny:err==='network'?t.net:t.quiet)};
+  try{rec.start();on=true;self.upd()}catch(e){on=false}};
+ document.getElementById('gf').onsubmit=function(e){e.preventDefault();var v=I.value;self.stop();I.value='';if(v.trim())hear(v)};
+ self.upd();return self}
+// простой блок: o={at,h,sub,ex:[…],lang,hear(text)->{say,err},tips:[…]}
+function gbox(o){var d=document.createElement('div');d.id='gp';d.className='gbox';d.innerHTML='<h2 id="gh"></h2><div id="gsub"></div><div id="gsay" role="status"></div>'+GASK+'<div id="gheard"></div><div id="gtips"></div><p id="gpriv"></p>';o.at(d);var g=function(i){return document.getElementById(i)},say='',err=false,heard='';
+ function show(){var t=GT[o.lang()]||GT.ru,x=o.tx();g('gh').textContent=x.h;g('gsub').textContent=x.sub||'';g('gsay').textContent=say;g('gsay').className=err?'err':'';g('gheard').textContent=heard?t.heard+'«'+heard+'»':'';g('gpriv').textContent=t.priv;g('gtips').innerHTML='';(x.tips||[]).forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=function(){hear(s)};g('gtips').appendChild(b)});mc.upd()}
+ function hear(s){s=String(s||'').trim().slice(0,400);if(!s)return;heard=s;var r=o.hear(s)||{};say=r.say||'';err=!!r.err;show()}
+ var mc=gmic(o.lang,hear,function(n){say=n;err=true;show()});show();return{el:d,show:show,hear:hear}}
+
+(function(){
+var TT={ru:{h:'Что считаем?',sub:'Скажи своими словами: про ванную, про дом или про отключение света.',tips:['Ванная два на два с половиной, высота два семьдесят, плитка тридцать на шестьдесят','Дом десять на восемь из ракушняка','Свет отключают на двенадцать часов, частный дом'],which:'Это комната или дом? Скажи, например: «ванная три на четыре» или «дом десять на восемь».'},
+uk:{h:'Що рахуємо?',sub:'Скажи своїми словами: про ванну, про будинок або про відключення світла.',tips:['Ванна два на два з половиною, висота два сімдесят, плитка тридцять на шістдесят','Будинок десять на вісім із ракушняка','Світло вимикають на дванадцять годин, приватний будинок'],which:'Це кімната чи будинок? Скажи, наприклад: «ванна три на чотири» або «будинок десять на вісім».'}};
+var LG=GS.get('lang')==='uk'?'uk':'ru',B;
+function route(s){var l=' '+GP.toks(s).join(' ')+' ';
+ if(/ (батаре\S*|инвертор\S*|інвертор\S*|генератор\S*|электростанц\S*|зарядн\S*|киловатт?\S*|кіловат\S*|квт\S*|холодильник\S*|блэкаут\S*|блекаут\S*) /.test(l)||/ (свет|света|світло|світла) (\S+ ){0,3}(отключ\S*|выключ\S*|вимк\S*|вимик\S*|відключ\S*|нет|немає|пропал\S*) | (нет|отключ\S*|выключ\S*|вимк\S*|вимик\S*|відключ\S*|немає|без) (\S+ ){0,2}(свет\S*|світл\S*) /.test(l))return'svet.html';
+ var room=/ (ванн\S*|санузел\S*|санузл\S*|санвуз\S*|туалет\S*|комнат\S*|кімнат\S*|кухн\S*|плитк\S*|кафел\S*|кахл\S*|душ\S*|унитаз\S*|унітаз\S*|раковин\S*|ламинат\S*|ламінат\S*|обои|обоев|шпалер\S*|стяжк\S*|спальн\S*|смет\S*|ремонт\S*|розетк\S*) /.test(l),house=/ (дом|дома|домик\S*|хат\S*|будин\S*|коттедж\S*|котедж\S*|дач\S*|крыш\S*|дах\S*|газобл\S*|газобет\S*|ракуш\S*|черепаш\S*|шлакобл\S*|фасад\S*|кирпич\S*|цегл\S*) /.test(l);
+ if(room&&!(house&&/ (ракуш\S*|газобл\S*|шлакобл\S*|крыш\S*|фасад\S*) /.test(l)))return'room3d.html';if(house)return'dom3d.html';
+ var r=GP.parse(s,null).set.room;return r?(r[0]>=6&&r[1]>=6?'dom3d.html':r[0]<5&&r[1]<5?'room3d.html':null):null}
+B=gbox({lang:function(){return LG},at:function(d){document.getElementById('gsay_box').appendChild(d)},tx:function(){return TT[LG]},hear:function(s){var u=route(s);if(!u)return{say:TT[LG].which,err:true};GS.set('lang',LG);GS.set('rezhim','golos');GS.pass(s);if(!window.GTEST)location.href=u;return{say:LG==='uk'?'Відкриваю…':'Открываю…'}}});
+var l=document.createElement('div');l.className='glng';['ru','uk'].forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k==='ru'?'Говорю по-русски':'Говорю українською';b.onclick=function(){LG=k;GS.set('lang',k);up();B.show()};b.k=k;l.appendChild(b)});B.el.insertBefore(l,document.getElementById('gpriv'));function up(){[].forEach.call(l.children,function(b){b.setAttribute('aria-pressed',b.k===LG)})}up();window.GROUTE=route;
+})();
+
+</script>
 <script>window.goatcounter={no_onload:true,path:function(){return location.pathname},referrer:function(){return document.referrer.split(/[?#]/)[0]}};
 function gcStart(){var g=window.goatcounter,o=g.get_data;g.get_data=function(v){var d=o(v);d.q=(location.search.match(/[?&](utm_[a-z]+|ref)=[^&]*/g)||[]).join('').replace(/^&/,'?');return d};g.count()}</script>
 <script data-goatcounter="https://stroy-hab.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="gcStart()"></script>
